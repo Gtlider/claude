@@ -1,0 +1,253 @@
+name: SYSdc safe deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: sysdc-dnorqobulov
+  cancel-in-progress: false
+jobs:
+  package-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/deploy/test-package.py
+      - run: python3 tools/deploy/build-package.py
+      - run: bash -n tools/deploy/remote-deploy.sh
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: package-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: sysdc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build code-only package
+        run: python3 tools/deploy/build-package.py
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.SYSDC_SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ secrets.SYSDC_KNOWN_HOSTS }}
+        run: |
+          test -n "$SSH_KEY"
+          test -n "$KNOWN_HOSTS"
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+      - name: Upload and validate isolated release
+        env:
+          HOST: ${{ vars.SYSDC_HOST }}
+          PORT: ${{ vars.SYSDC_SSH_PORT }}
+          USER: ${{ vars.SYSDC_USER }}
+          MODE: ${{ vars.SYSDC_DEPLOY_MODE }}
+        run: |
+          set -euo pipefail
+          test "$HOST" = "192.0.2.10"
+          test "$USER" = "example-deploy-user"
+          test "${PORT:-22}" -ge 1
+          test "${PORT:-22}" -le 65535
+          MODE="${MODE:-stage}"
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then MODE=stage; fi
+          test "$MODE" = stage || test "$MODE" = production
+          OPTIONS=(-o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15)
+          tar -czf deployment-bundle.tar.gz application-code.tar.gz -C tools/deploy remote-deploy.sh
+          # SYSdc occasionally closes TCP before sending the SSH identification.
+          # Retry ONLY pre-auth disconnects; never rerun a started remote deploy.
+          LOG_FILE="$(mktemp)"
+          attempt=1
+          while :; do
+            if ssh -vv "${OPTIONS[@]}" -p "${PORT:-22}" "$USER@$HOST" "set -e; umask 077; test \"\$(id -un)\" = example-deploy-user; echo AUTHENTICATED_SSH_OK; mkdir -p /var/www/example-deploy-user/data/deploy-control; cd /var/www/example-deploy-user/data/deploy-control; tar -xzf -; mv application-code.tar.gz application-code-$GITHUB_SHA.tar.gz; bash remote-deploy.sh '$MODE' '$GITHUB_SHA'" < deployment-bundle.tar.gz > "$LOG_FILE" 2>&1; then
+              cat "$LOG_FILE"
+              rm -f "$LOG_FILE"
+              echo "SSH_DEPLOY_SUCCESS attempt=$attempt"
+              break
+            else
+              exit_code=$?
+            fi
+            cat "$LOG_FILE"
+            if grep -q 'AUTHENTICATED_SSH_OK' "$LOG_FILE"; then
+              echo "Remote deploy started: stopping retries to avoid partial duplicate changes."
+              exit "$exit_code"
+            fi
+            if ! grep -Eq 'kex_exchange_identification: Connection closed|Connection closed by [0-9.]+ port|Connection reset by peer|banner exchange: Connection' "$LOG_FILE"; then
+              echo "SSH failed for a different reason; not retrying."
+              exit "$exit_code"
+            fi
+            if (( attempt >= 6 )); then
+              echo "SSH pre-auth disconnection persists after 6 attempts."
+              exit "$exit_code"
+            fi
+            echo "SSH_PREAUTH_DISCONNECT attempt=$attempt - retrying on the same authorized endpoint."
+            sleep $((attempt * 12))
+            attempt=$((attempt + 1))
+          done
+      - name: Verify live pages and footer asset
+        if: github.ref == 'refs/heads/main' && vars.SYSDC_DEPLOY_MODE == 'production'
+        run: |
+          set -euo pipefail
+          for route in / /projects /blog /coding /galereya /rezyume /admin/login; do
+            curl --fail --silent --show-error --retry 2 --max-time 30 "https://dnorqobulov.uz$route" -o smoke.html
+            grep -q 'data-footer-clock="tashkent"' smoke.html
+            grep -q 'data-footer-clock="local"' smoke.html
+            if grep -Eq 'href="/(music|links)"' smoke.html; then
+              echo "STALE_NAV_LINK $route"; exit 1
+            fi
+            if grep -Eq 'href="https://github[.]com/davlatbekjomand([/?#"]|$)' smoke.html; then
+              echo "STALE_SOURCE_LINK $route"; exit 1
+            fi
+            echo "LIVE_HTTP_OK $route"
+          done
+          # The resume route was previously omitted and a production PHP 500
+          # slipped through despite a passing local CI. Verify the live page.
+          curl --fail --silent --show-error --retry 2 --max-time 30 "https://dnorqobulov.uz/rezyume" -o live-resume.html
+          grep -Fq '<main class="resume-page">' live-resume.html
+          echo LIVE_RESUME_OK
+          # Reader route must be present after this release (not an old 404).
+          curl --fail --silent --show-error --retry 2 --max-time 30 "https://dnorqobulov.uz/read" -o live-read.html
+          grep -Fq 'DN / LIBRARY' live-read.html
+          echo LIVE_READ_OK
+          # The same admin navbar stylesheet is loaded on every CMS page.
+          curl --fail --silent --show-error --retry 2 --max-time 30 "https://dnorqobulov.uz/admin/login" -o live-admin-login.html
+          grep -q 'admin-shell.css?v=' live-admin-login.html
+          grep -q 'footer-clock.css?v=' live-admin-login.html
+          grep -q 'class="admin-nav"' live-admin-login.html
+          curl --fail --silent --show-error --retry 2 --max-time 30 "https://dnorqobulov.uz/css/admin-shell.css?deploy=$GITHUB_SHA" -o live-admin-shell.css
+          grep -Fq 'position: sticky' live-admin-shell.css
+          curl --fail --silent --show-error --retry 2 --max-time 30 "https://dnorqobulov.uz/css/footer-clock.css?deploy=$GITHUB_SHA" -o live-clock.css
+          grep -Fq '.footer-clock__trigger' live-clock.css
+          grep -Fq '.footer-clock__spark' live-clock.css
+          if grep -Fq '.footer-clock-card' live-clock.css; then
+            echo 'OVERSIZED_CLOCK_STYLES_STILL_DEPLOYED'; exit 1
+          fi
+          grep -Fq 'data-clock-toggle' live-admin-login.html
+          grep -Fq 'data-clock-detail hidden' live-admin-login.html
+          echo LIVE_ADMIN_UI_ASSETS_OK
+          echo LIVE_MINIMAL_CLOCK_OK
+          curl --fail --silent --show-error --retry 2 --max-time 30 "https://dnorqobulov.uz/" -o live-home.html
+          grep -q 'href="/projects"' live-home.html
+          grep -q 'href="/blog"' live-home.html
+          grep -q 'href="/coding"' live-home.html
+          grep -q 'id="home-discussion-title"' live-home.html
+          grep -q 'id="comments"' live-home.html
+          grep -q 'data-type="route"' live-home.html
+          grep -q 'data-path="/"' live-home.html
+          grep -q 'home-comments.css?v=' live-home.html
+          grep -q 'comments-chat.css?v=' live-home.html
+          grep -q 'data-load-more' live-home.html
+          echo LIVE_HOME_COMMENTS_OK
+          # Production public API must return a valid JSON stream; log actual count
+          # so a mismatch with admin moderation is detectable after deployment.
+          curl --fail --silent --show-error --retry 2 --max-time 30 --get \
+            --data-urlencode 'type=route' \
+            --data-urlencode 'id=2043925204' \
+            --data-urlencode 'offset=0' \
+            --data-urlencode 'path=/' \
+            "https://dnorqobulov.uz/comments/stream" -o live-home-comments.json
+          python3 - <<'PYCHECK'
+          import json
+          data = json.load(open('live-home-comments.json', encoding='utf-8'))
+          assert isinstance(data.get('roots'), list), 'Missing comment roots'
+          assert isinstance(data.get('total'), int), 'Missing comment total'
+          assert all(isinstance(item.get('preview_replies'), list) for item in data['roots']), 'Reply previews missing'
+          assert all(len(item['preview_replies']) <= 2 for item in data['roots']), 'Too many preview replies'
+          print('LIVE_HOME_APPROVED_COMMENT_ROOTS', data['total'])
+          print('LIVE_HOME_INLINE_REPLY_PREVIEWS', sum(len(item['preview_replies']) for item in data['roots']))
+          PYCHECK
+          echo LIVE_HOME_COMMENT_API_OK
+          curl --fail --silent --show-error --retry 2 --max-time 30 "https://dnorqobulov.uz/projects" -o live-projects.html
+          grep -q 'Qurilgan tizimlar' live-projects.html
+          echo LIVE_NAVIGATION_OK
+          curl --fail --silent --show-error --retry 2 --max-time 30 "https://dnorqobulov.uz/js/footer-clock.js?deploy=$GITHUB_SHA" -o footer-clock.js
+          grep -q 'Asia/Tashkent' footer-clock.js
+          grep -q 'setInterval' footer-clock.js
+          echo LIVE_FOOTER_ASSET_OK
+          # LogsDash private HTML requires an admin session. Verify the actual
+          # public assets powering its styling and device-local timestamps.
+          curl --fail --silent --show-error --retry 2 --max-time 30 \
+            "https://dnorqobulov.uz/css/logsdash.css?deploy=$GITHUB_SHA" -o live-logsdash.css
+          grep -Fq '.ld-hero' live-logsdash.css
+          grep -Fq '.ld-table-wrap' live-logsdash.css
+          curl --fail --silent --show-error --retry 2 --max-time 30 \
+            "https://dnorqobulov.uz/js/logsdash-time.js?deploy=$GITHUB_SHA" -o live-logsdash-time.js
+          grep -Fq 'export function formatLogTime' live-logsdash-time.js
+          curl --fail --silent --show-error --retry 2 --max-time 30 \
+            "https://dnorqobulov.uz/js/logsdash.js?deploy=$GITHUB_SHA" -o live-logsdash.js
+          grep -Fq 'Qurilmangiz vaqti:' live-logsdash.js
+          echo LIVE_LOGSDASH_ASSETS_OK
+          curl --fail --silent --show-error --retry 2 --max-time 30 "https://dnorqobulov.uz/assets/deployment-revision.txt?deploy=$GITHUB_SHA" -o live-revision.txt
+          test "$(cat live-revision.txt)" = "$GITHUB_SHA"
+          echo "LIVE_COMMIT_VERIFIED $GITHUB_SHA"
+          # Check the real public article, not just that the blog index returns 200.
+          ARTICLE_SLUG="vatanparvarlik-mehnat-migratsiyasi-va-munosib-ish"
+          curl --fail --silent --show-error --retry 2 --max-time 30 \
+            "https://dnorqobulov.uz/blog/$ARTICLE_SLUG?deploy=$GITHUB_SHA" -o published-article.html
+          grep -Fq 'Vatanparvarlik haqida gapiramiz.' published-article.html
+          grep -Fq '"@type":"BlogPosting"' published-article.html
+          grep -Fq 'rel="canonical" href="https://dnorqobulov.uz/blog/' published-article.html
+          grep -Fq 'Men faxrlanish uchun sababning o‘zini O‘zbekistonda yaratish tarafdoriman.' published-article.html
+          echo "LIVE_ARTICLE_SSR_OK /blog/$ARTICLE_SLUG"
+          # The index is paginated: older published articles can move to later pages.
+          verify_blog_listing() {
+            local slug="$1" page=1 file
+            while :; do
+              file="live-blog-page-$page.html"
+              curl --fail --silent --show-error --retry 2 --max-time 30 \
+                "https://dnorqobulov.uz/blog?page=$page&deploy=$GITHUB_SHA" -o "$file"
+              if grep -Fq "href=\"/blog/$slug\"" "$file"; then
+                echo "LIVE_BLOG_LISTED $slug page=$page"
+                return 0
+              fi
+              if ! grep -Eq 'href="/blog\?page=[0-9]+" rel="next"' "$file"; then
+                echo "BLOG_ARTICLE_NOT_LISTED $slug" >&2
+                return 1
+              fi
+              page=$((page + 1))
+              if (( page > 100 )); then
+                echo "BLOG_PAGINATION_LIMIT $slug" >&2
+                return 1
+              fi
+            done
+          }
+          verify_blog_listing "$ARTICLE_SLUG"
+          echo "LIVE_ARTICLE_LISTED_OK"
+          curl --fail --silent --show-error --retry 2 --max-time 30 \
+            "https://dnorqobulov.uz/sitemap.xml?deploy=$GITHUB_SHA" -o published-sitemap.xml
+          grep -Fq "/blog/$ARTICLE_SLUG" published-sitemap.xml
+          echo "LIVE_ARTICLE_SITEMAP_OK"
+          # Regression: the newest Git-managed Markdown article must be imported
+          # into the live SQLite blog and publicly available (SSR, index, sitemap).
+          NEW_ARTICLE_SLUG="qoriqchini-kim-qoriqlaydi"
+          curl --fail --silent --show-error --retry 2 --max-time 30 \
+            "https://dnorqobulov.uz/blog/$NEW_ARTICLE_SLUG?deploy=$GITHUB_SHA" -o newest-article.html
+          grep -Fq 'Qo‘riqchini kim qo‘riqlaydi?' newest-article.html
+          grep -Fq 'Agar buloq bo‘lsa' newest-article.html
+          grep -Fq 'rel="canonical" href="https://dnorqobulov.uz/blog/' newest-article.html
+          echo "LIVE_NEW_ARTICLE_SSR_OK /blog/$NEW_ARTICLE_SLUG"
+          verify_blog_listing "$NEW_ARTICLE_SLUG"
+          echo LIVE_NEW_ARTICLE_INDEX_OK
+          curl --fail --silent --show-error --retry 2 --max-time 30 \
+            "https://dnorqobulov.uz/sitemap.xml?deploy=$GITHUB_SHA" -o newest-sitemap.xml
+          grep -Fq "/blog/$NEW_ARTICLE_SLUG" newest-sitemap.xml
+          echo LIVE_NEW_ARTICLE_SITEMAP_OK
+          # Google Search Console HTML-file verification must be reachable verbatim.
+          curl --fail --silent --show-error --retry 2 --max-time 30 \
+            "https://dnorqobulov.uz/google1f62d43a3463429d.html?deploy=$GITHUB_SHA" -o google-verification-response.txt
+          test "$(cat google-verification-response.txt)" = "google-site-verification: google1f62d43a3463429d.html"
+          echo "GOOGLE_SITE_VERIFICATION_LIVE_OK"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify live mobile intro and dialog ordering
+        run: |
+          set -euo pipefail
+          browser="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          CHROME_PATH="$browser" node tools/visual-smoke.mjs --intro-regression

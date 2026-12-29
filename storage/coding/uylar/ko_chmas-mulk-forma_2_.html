@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ko'chmas Mulk — Buyurtma Formasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:        #1a1a2e;
+    --soft:       #f7f5f0;
+    --warm:       #e8e0d5;
+    --accent:     #c07d3e;
+    --accent2:    #3e6c9e;
+    --success:    #2e7d52;
+    --danger:     #b94040;
+    --border:     #d4ccc4;
+    --muted:      #7a7060;
+    --card:       #ffffff;
+    --shadow:     0 2px 16px rgba(0,0,0,0.07);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--soft);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  .site-header {
+    background: var(--ink);
+    color: #fff;
+    padding: 32px 40px 28px;
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+  }
+  .site-header .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.5px;
+  }
+  .site-header .logo span { color: var(--accent); }
+  .site-header .tagline {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #aaa;
+    padding-bottom: 4px;
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-wrap {
+    background: var(--warm);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .progress-steps {
+    display: flex;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .step-btn {
+    flex: 1;
+    padding: 14px 8px 12px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .step-btn .num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--border);
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .step-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .step-btn.active .num {
+    background: var(--accent);
+    color: #fff;
+  }
+  .step-btn.done .num {
+    background: var(--success);
+    color: #fff;
+  }
+  .step-btn.done { color: var(--success); }
+
+  /* ─── LAYOUT ─── */
+  .main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* ─── SECTION ─── */
+  .form-section {
+    display: none;
+  }
+  .form-section.active {
+    display: block;
+    animation: fadeSlide 0.3s ease;
+  }
+  @keyframes fadeSlide {
+    from { opacity:0; transform: translateY(12px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  .section-head {
+    margin-bottom: 28px;
+  }
+  .section-head .eyebrow {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .section-head h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .section-head p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 28px 28px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+  .card-title {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--warm);
+  }
+
+  /* ─── FIELDS ─── */
+  .field-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .field-row.single { grid-template-columns: 1fr; }
+  .field-row.three  { grid-template-columns: 1fr 1fr 1fr; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: 0.2px;
+  }
+  .field label .req { color: var(--accent); margin-left: 2px; }
+  .field label .hint {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="tel"],
+  input[type="email"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 10px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.88rem;
+    color: var(--ink);
+    background: #fff;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+    appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent2);
+    box-shadow: 0 0 0 3px rgba(62,108,158,0.12);
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%237a7060' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+  textarea { resize: vertical; min-height: 90px; }
+
+  /* ─── RADIO / CHECK CHIPS ─── */
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip-group.cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+  .chip-group.cols2 { display: grid; grid-template-columns: 1fr 1fr; }
+
+  .chip input { display: none; }
+  .chip label {
+    display: block;
+    padding: 9px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    user-select: none;
+    background: #fff;
+  }
+  .chip input:checked + label {
+    border-color: var(--accent);
+    background: #fdf6ef;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .chip label:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* ─── TOGGLE SWITCH ─── */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--warm);
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-label { font-size: 0.88rem; color: var(--ink); }
+  .toggle-label small { display: block; color: var(--muted); font-size: 0.75rem; }
+  .toggle {
+    position: relative;
+    width: 42px; height: 24px;
+    flex-shrink: 0;
+  }
+  .toggle input { display: none; }
+  .toggle-track {
+    position: absolute; inset: 0;
+    background: var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .toggle-track::after {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    background: #fff;
+    border-radius: 50%;
+    top: 3px; left: 3px;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .toggle input:checked ~ .toggle-track { background: var(--accent); }
+  .toggle input:checked ~ .toggle-track::after { transform: translateX(18px); }
+
+  /* ─── RANGE SLIDER ─── */
+  .range-wrap { display: flex; flex-direction: column; gap: 6px; }
+  .range-output {
+    display: flex; justify-content: space-between;
+    font-size: 0.78rem; color: var(--muted);
+  }
+  .range-output strong { color: var(--accent); font-size: 0.9rem; }
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%; height: 4px;
+    border: none;
+    background: var(--warm);
+    border-radius: 2px;
+    outline: none;
+    padding: 0;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  /* ─── CONDITIONAL ─── */
+  .conditional { display: none; margin-top: 14px; }
+  .conditional.visible { display: block; }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    height: 1px;
+    background: var(--warm);
+    margin: 20px 0;
+  }
+
+  /* ─── STATUS BADGE ─── */
+  .badge-row {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px;
+  }
+  .badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--warm);
+    color: var(--muted);
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.15s;
+  }
+  .badge.sel { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+
+  /* ─── NAV BUTTONS ─── */
+  .nav-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    padding: 11px 28px;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none;
+  }
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-outline:hover { border-color: var(--ink); color: var(--ink); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(192,125,62,0.3);
+  }
+  .btn-primary:hover { background: #a96c30; }
+  .btn-success {
+    background: var(--success);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(46,125,82,0.25);
+  }
+
+  /* ─── SUMMARY ─── */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .sum-item {
+    background: var(--soft);
+    border-radius: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--warm);
+  }
+  .sum-item .k { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 4px; }
+  .sum-item .v { font-size: 0.92rem; font-weight: 600; color: var(--ink); }
+
+  /* ─── SUCCESS ─── */
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .success-screen.active { display: block; animation: fadeSlide 0.4s ease; }
+  .success-icon {
+    width: 72px; height: 72px;
+    background: #e8f5ee;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 2rem;
+  }
+  .success-screen h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    margin-bottom: 12px;
+  }
+  .success-screen p { color: var(--muted); font-size: 0.92rem; line-height: 1.7; }
+  .ref-code {
+    display: inline-block;
+    margin: 20px 0;
+    padding: 10px 24px;
+    background: var(--warm);
+    border-radius: 8px;
+    font-family: monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent);
+  }
+
+  /* ─── EXPORT BUTTONS ─── */
+  .export-section {
+    margin-top: 28px;
+    padding: 24px;
+    background: var(--soft);
+    border-radius: 12px;
+    border: 1px solid var(--warm);
+  }
+  .export-title {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .export-btns {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn-export {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+  .btn-pdf   { background: #dc3545; color: #fff; }
+  .btn-pdf:hover   { background: #b02a37; }
+  .btn-excel { background: #217346; color: #fff; }
+  .btn-excel:hover { background: #185c38; }
+  .btn-json  { background: #0d6efd; color: #fff; }
+  .btn-json:hover  { background: #0a58ca; }
+  .btn-export svg { width:16px; height:16px; flex-shrink:0; }
+
+  /* Print styles for PDF */
+  @media print {
+    .site-header, .progress-wrap, .nav-bar, .export-section, #form-error { display: none !important; }
+    .success-screen { display: block !important; padding: 20px; }
+    .print-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    .print-table th, .print-table td { border: 1px solid #ccc; padding: 8px 12px; font-size: 0.85rem; text-align: left; }
+    .print-table th { background: #f0f0f0; font-weight: 600; }
+    body { background: white; }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    .site-header { padding: 22px 20px 18px; flex-direction: column; align-items: flex-start; gap: 6px; }
+    .progress-wrap { padding: 0 10px; }
+    .step-btn { font-size: 0.6rem; }
+    .main { padding: 24px 12px 60px; }
+    .card { padding: 20px 16px; }
+    .chip-group.cols3 { grid-template-columns: 1fr 1fr; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .field-row.three { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="logo">Mulk<span>Pro</span></div>
+  <div class="tagline">Ko'chmas mulk agentligi</div>
+</header>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <div class="progress-steps">
+    <button class="step-btn active" onclick="goTo(0)"><span class="num">1</span>Mijoz</button>
+    <button class="step-btn" onclick="goTo(1)"><span class="num">2</span>Mulk turi</button>
+    <button class="step-btn" onclick="goTo(2)"><span class="num">3</span>Kommunikatsiya</button>
+    <button class="step-btn" onclick="goTo(3)"><span class="num">4</span>Bitim</button>
+    <button class="step-btn" onclick="goTo(4)"><span class="num">5</span>Qo'shimcha</button>
+    <button class="step-btn" onclick="goTo(5)"><span class="num">6</span>Tasdiq</button>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ══════════════════════════════════════════════
+     SECTION 1 — MIJOZ MA'LUMOTLARI
+════════════════════════════════════════════════ -->
+<div class="form-section active" id="sec-0">
+  <div class="section-head">
+    <div class="eyebrow">Qadam 1 / 6</div>
+    <h2>Mijoz ma'lumotlari</h2>
+    <p>Buyurtmachining shaxsiy ma'lumotlari va aloqa vositalari.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Shaxsiy ma'lumotlar</div>
+    <div class="field-row three">
+      <div class="field">
+        <label>Familiya <span class="req">*</span></label>
+        <input type="text" id="familiya" placeholder="Karimov">
+      </div>
+      <div class="field">
+        <label>Ism <span class="req">*</span></label>
+        <input type="text" id="ism" placeholder="Alisher">
+      </div>
+      <div class="field">
+        <label>Sharif</label>
+        <input type="text" id="sharif" placeholder="Baxtiyorovich">
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Telefon <span class="req">*</span></label>
+        <input type="tel" id="telefon" placeholder="+998 90 123 45 67">
+      </div>
+      <div class="field">
+        <label>Qo'shimcha telefon</label>
+        <input type="tel" id="telefon2" placeholder="+998 71 123 45 67">
+      </div>
+      <div class="field">
+        <label>E-mail</label>
+        <input type="email" id="email" placeholder="alisher@mail.uz">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Mijoz turi</div>
+    <div class="chip-group cols2">
+      <div class="chip">
+        <input type="radio" name="mijoz_tur" id="jismoniy" value="Jismoniy shaxs" checked>
+        <label for="jismoniy">👤 Jismoniy shaxs</label>
+      </div>
+      <div class="chip">
+        <input type="radio" name="mijoz_tur" id="yuridik" value="Yuridik shaxs">
+        <label for="yuridik">🏢 Yuridik shaxs</label>
+      </div>
+    </div>
+
+    <div class="conditional" id="yuridik-blok">
+      <div class="divider"></div>
+      <div class="field-row">
+        <div class="field">
+          <label>Tashkilot nomi <span class="req">*</span></label>
+          <input type="text" id="tashkilot" placeholder="OOO «Nur Qurilish»">
+        </div>
+        <div class="field">
+          <label>INN / STIR</label>
+          <input type="text" id="inn" placeholder="123456789">
+        </div>
+        <div class="field">
+          <label>Lavozim</label>
+          <input type="text" id="lavozim" placeholder="Direktor">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Bizni qanday topdingiz?</div>
+    <div class="chip-group">
+      <div class="chip"><input type="radio" name="manba" id="m1" value="Do'st/qarindosh"><label for="m1">👥 Do'st/qarindosh</label></div>
+      <div class="chip"><input type="radio" name="manba" id="m2" value="Instagram"><label for="m2">📸 Instagram</label></div>
+      <div class="chip"><input type="radio" name="manba" id="m3" value="Telegram"><label for="m3">✈️ Telegram</label></div>
+      <div class="chip"><input type="radio" name="manba" id="m4" value="OLX/Avito"><label for="m4">🛒 OLX / Avito</label></div>
+      <div class="chip"><input type="radio" name="manba" id="m5" value="Google"><label for="m5">🔍 Google</label></div>
+      <div class="chip"><input type="radio" name="manba" id="m6" value="Boshqa"><label for="m6">💬 Boshqa</label></div>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <span></span>
+    <button class="btn btn-primary" onclick="next()">Davom etish →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 2 — MULK TURI
+════════════════════════════════════════════════ -->
+<div class="form-section" id="sec-1">
+  <div class="section-head">
+    <div class="eyebrow">Qadam 2 / 6</div>
+    <h2>Mulk turi va parametrlari</h2>
+    <p>Qaysi turdagi mulk qidilyapti yoki taklif etilayapti?</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Asosiy tur</div>
+    <div class="chip-group">
+      <div class="chip">
+        <input type="radio" name="mulk_tur" id="kvartira" value="Kvartira">
+        <label for="kvartira">🏢 Kvartira</label>
+      </div>
+      <div class="chip">
+        <input type="radio" name="mulk_tur" id="uy" value="Uy (xususiy)">
+        <label for="uy">🏠 Uy (xususiy)</label>
+      </div>
+      <div class="chip">
+        <input type="radio" name="mulk_tur" id="dacha" value="Dача/Hovli">
+        <label for="dacha">🌿 Dacha / Hovli</label>
+      </div>
+      <div class="chip">
+        <input type="radio" name="mulk_tur" id="ofis" value="Ofis">
+        <label for="ofis">💼 Ofis</label>
+      </div>
+      <div class="chip">
+        <input type="radio" name="mulk_tur" id="magazin" value="Do'kon / Magazin">
+        <label for="magazin">🛍️ Do'kon / Magazin</label>
+      </div>
+      <div class="chip">
+        <input type="radio" name="mulk_tur" id="ombor" value="Ombor / Ishxona">
+        <label for="ombor">🏭 Ombor / Ishxona</label>
+      </div>
+      <div class="chip">
+        <input type="radio" name="mulk_tur" id="yer" value="Yer uchastkasi">
+        <label for="yer">🌾 Yer uchastkasi</label>
+      </div>
+      <div class="chip">
+        <input type="radio" name="mulk_tur" id="boshqa_tur" value="Boshqa">
+        <label for="boshqa_tur">⋯ Boshqa</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Qurilish turi (yer uchun yashirin) -->
+  <div class="card" id="qurilish-blok">
+    <div class="card-title">Qurilish / joylashuv turi</div>
+    <div class="chip-group cols2">
+      <div class="chip"><input type="radio" name="qurilish" id="yangi" value="Yangi bino (newbuild)"><label for="yangi">🏗️ Yangi bino (newbuild)</label></div>
+      <div class="chip"><input type="radio" name="qurilish" id="ikkilamchi" value="Ikkilamchi bozor"><label for="ikkilamchi">🏘️ Ikkilamchi bozor</label></div>
+      <div class="chip"><input type="radio" name="qurilish" id="sovet" value="Sovet tipidagi"><label for="sovet">🧱 Sovet tipidagi</label></div>
+      <div class="chip"><input type="radio" name="qurilish" id="hovli_uy" value="Hovlili uy"><label for="hovli_uy">🌳 Hovlili uy</label></div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="card-title">Qavatlar</div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Necha qavatli bino?</label>
+        <div class="chip-group">
+          <div class="chip"><input type="radio" name="bino_qavat" id="bq1" value="1 qavatli"><label for="bq1">1 qavat</label></div>
+          <div class="chip"><input type="radio" name="bino_qavat" id="bq2" value="2-5 qavatli"><label for="bq2">2–5 qavat</label></div>
+          <div class="chip"><input type="radio" name="bino_qavat" id="bq3" value="5-9 qavatli"><label for="bq3">5–9 qavat</label></div>
+          <div class="chip"><input type="radio" name="bino_qavat" id="bq4" value="9+ qavatli"><label for="bq4">9+ qavat</label></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Nechi-nchi qavat? <span class="hint">(kvartira uchun)</span></label>
+        <input type="number" id="qavat_num" placeholder="Masalan: 5" min="1" max="60">
+      </div>
+      <div class="field">
+        <label>Xonalar soni <span class="req">*</span></label>
+        <div class="chip-group">
+          <div class="chip"><input type="radio" name="xona" id="x1" value="1 xona"><label for="x1">1 xona</label></div>
+          <div class="chip"><input type="radio" name="xona" id="x2" value="2 xona"><label for="x2">2 xona</label></div>
+          <div class="chip"><input type="radio" name="xona" id="x3" value="3 xona"><label for="x3">3 xona</label></div>
+          <div class="chip"><input type="radio" name="xona" id="x4" value="4 xona"><label for="x4">4 xona</label></div>
+          <div class="chip"><input type="radio" name="xona" id="x5" value="4+"><label for="x5">4+</label></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Maydon -->
+  <div class="card">
+    <div class="card-title">Maydon va joylashuv</div>
+    <div class="field-row">
+      <div class="field">
+        <label>Umumiy maydon (m²)</label>
+        <input type="number" id="mayd_umumiy" placeholder="Masalan: 72">
+      </div>
+      <div class="field">
+        <label>Yashash maydoni (m²)</label>
+        <input type="number" id="mayd_yashash" placeholder="Masalan: 48">
+      </div>
+      <div class="field">
+        <label>Oshxona maydoni (m²)</label>
+        <input type="number" id="mayd_oshxona" placeholder="Masalan: 9">
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Shahar / Tuman <span class="req">*</span></label>
+        <select id="shahar">
+          <option value="">— Tanlang —</option>
+          <optgroup label="Toshkent shahar">
+            <option>Toshkent, Yunusobod</option>
+            <option>Toshkent, Chilonzor</option>
+            <option>Toshkent, Shayxontohur</option>
+            <option>Toshkent, Mirobod</option>
+            <option>Toshkent, Uchtepa</option>
+            <option>Toshkent, Sergeli</option>
+            <option>Toshkent, Yakkasaroy</option>
+            <option>Toshkent, Olmazor</option>
+            <option>Toshkent, Bektemir</option>
+          </optgroup>
+          <optgroup label="Viloyatlar">
+            <option>Samarqand</option>
+            <option>Buxoro</option>
+            <option>Namangan</option>
+            <option>Andijon</option>
+            <option>Farg'ona</option>
+            <option>Navoiy</option>
+            <option>Qashqadaryo</option>
+            <option>Surxondaryo</option>
+            <option>Xorazm</option>
+            <option>Jizzax</option>
+            <option>Sirdaryo</option>
+            <option>Toshkent viloyati</option>
+            <option>Qoraqalpog'iston</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="field">
+        <label>Ko'cha / Mahalla</label>
+        <input type="text" id="kocha" placeholder="Masalan: Navruz ko'chasi, 15">
+      </div>
+    </div>
+
+    <div class="field-row single">
+      <div class="field">
+        <label>Muhim manzillar <span class="hint">(maktab, bozor, metro yaqinligi)</span></label>
+        <input type="text" id="yaqin" placeholder="Masalan: Chilonzor metrosi 5 daqiqa, 45-maktab 300m">
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="btn btn-outline" onclick="prev()">← Orqaga</button>
+    <button class="btn btn-primary" onclick="next()">Davom etish →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 3 — KOMMUNIKATSIYA VA TA'MIR
+════════════════════════════════════════════════ -->
+<div class="form-section" id="sec-2">
+  <div class="section-head">
+    <div class="eyebrow">Qadam 3 / 6</div>
+    <h2>Kommunikatsiya va ta'mir holati</h2>
+    <p>Gaz, suv, svet va mulkdagi hozirgi sharoit.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Kommunikatsiyalar</div>
+
+    <div class="toggle-row">
+      <div class="toggle-label">
+        💧 Suv ta'minoti
+        <small>Markaziy suv tizimi bormi?</small>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="suv" checked>
+        <span class="toggle-track"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-label">
+        🔥 Gaz
+        <small>Markaziy yoki balloon gaz</small>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="gaz">
+        <span class="toggle-track"></span>
+      </label>
+    </div>
+
+    <div class="conditional" id="gaz-blok">
+      <div class="chip-group" style="margin-top:8px">
+        <div class="chip"><input type="radio" name="gaz_tur" id="gz1" value="Markaziy gaz"><label for="gz1">Markaziy gaz</label></div>
+        <div class="chip"><input type="radio" name="gaz_tur" id="gz2" value="Balloon gaz"><label for="gz2">Balloon gaz</label></div>
+        <div class="chip"><input type="radio" name="gaz_tur" id="gz3" value="Gaz yo'q"><label for="gz3">Gaz yo'q</label></div>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-label">
+        ⚡ Elektr
+        <small>220V / 380V ulangan?</small>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="svet" checked>
+        <span class="toggle-track"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-label">
+        🌡️ Isitish tizimi
+        <small>Markaziy / avtonom / gaz?</small>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="isitish">
+        <span class="toggle-track"></span>
+      </label>
+    </div>
+
+    <div class="conditional" id="isitish-blok">
+      <div class="chip-group" style="margin-top:8px">
+        <div class="chip"><input type="radio" name="isit_tur" id="it1" value="Markaziy isitish"><label for="it1">Markaziy isitish</label></div>
+        <div class="chip"><input type="radio" name="isit_tur" id="it2" value="Avtonom qazan"><label for="it2">Avtonom qazan</label></div>
+        <div class="chip"><input type="radio" name="isit_tur" id="it3" value="Kamin"><label for="it3">Kamin</label></div>
+        <div class="chip"><input type="radio" name="isit_tur" id="it4" value="Split-sistema"><label for="it4">Split-sistema</label></div>
+        <div class="chip"><input type="radio" name="isit_tur" id="it5" value="Temir pechka"><label for="it5">Temir pechka</label></div>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-label">
+        🌐 Internet / Kabel TV
+        <small>Ulangan yoki ulash imkoni bor?</small>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="internet">
+        <span class="toggle-track"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-label">
+        🚗 Garaj / Parking
+        <small>Yopiq yoki ochiq parking?</small>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="garaj">
+        <span class="toggle-track"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-label">
+        🛗 Lift
+        <small>Ko'p qavatli uchun</small>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="lift">
+        <span class="toggle-track"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Ta'mir holati</div>
+    <div class="chip-group cols2">
+      <div class="chip"><input type="radio" name="tamir" id="t0" value="Ta'mirsiz (qoʻpol)"><label for="t0">🪨 Ta'mirsiz (qo'pol)</label></div>
+      <div class="chip"><input type="radio" name="tamir" id="t1" value="Oddiy ta'mir"><label for="t1">🔨 Oddiy ta'mir</label></div>
+      <div class="chip"><input type="radio" name="tamir" id="t2" value="Yaxshi ta'mir"><label for="t2">🏠 Yaxshi ta'mir</label></div>
+      <div class="chip"><input type="radio" name="tamir" id="t3" value="Evro ta'mir"><label for="t3">✨ Evro ta'mir</label></div>
+      <div class="chip"><input type="radio" name="tamir" id="t4" value="Dizaynerlik ta'mir"><label for="t4">🎨 Dizaynerlik ta'mir</label></div>
+      <div class="chip"><input type="radio" name="tamir" id="t5" value="Yangi ta'mir (tayyor)"><label for="t5">🆕 Yangi (tayyor)</label></div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="card-title">Qo'shimcha imkoniyatlar</div>
+    <div style="display:flex; flex-direction:column; gap:0">
+      <div class="toggle-row">
+        <div class="toggle-label">🪟 Ikki oynabop (steklopakyet)</div>
+        <label class="toggle"><input type="checkbox" id="oyna"><span class="toggle-track"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">🏊 Hovuz / Baseyn</div>
+        <label class="toggle"><input type="checkbox" id="hovuz"><span class="toggle-track"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">🛡️ Qo'riqlash / Darvoza tizimi</div>
+        <label class="toggle"><input type="checkbox" id="security"><span class="toggle-track"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">🧹 Tozalash xizmati (concierge)</div>
+        <label class="toggle"><input type="checkbox" id="concierge"><span class="toggle-track"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">🏋️ Sport zali / Yer osti parkovkasi</div>
+        <label class="toggle"><input type="checkbox" id="sport"><span class="toggle-track"></span></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Infratuzilma — Yaqin atrofda nimalar bor?</div>
+    <div class="chip-group">
+      <div class="chip"><input type="checkbox" class="infra" value="Maktab" id="inf1"><label for="inf1">🏫 Maktab</label></div>
+      <div class="chip"><input type="checkbox" class="infra" value="Maktabgacha ta'lim" id="inf2"><label for="inf2">👶 Bog'cha / MTM</label></div>
+      <div class="chip"><input type="checkbox" class="infra" value="Shifoxona / Klinika" id="inf3"><label for="inf3">🏥 Shifoxona</label></div>
+      <div class="chip"><input type="checkbox" class="infra" value="Bozor / Supermarket" id="inf4"><label for="inf4">🛒 Bozor / Market</label></div>
+      <div class="chip"><input type="checkbox" class="infra" value="Metro / Avtobus" id="inf5"><label for="inf5">🚇 Metro / Avtobus</label></div>
+      <div class="chip"><input type="checkbox" class="infra" value="Bank / ATM" id="inf6"><label for="inf6">🏦 Bank / ATM</label></div>
+      <div class="chip"><input type="checkbox" class="infra" value="Park / Dam olish joyi" id="inf7"><label for="inf7">🌳 Park</label></div>
+      <div class="chip"><input type="checkbox" class="infra" value="Restoran / Kafe" id="inf8"><label for="inf8">☕ Restoran / Kafe</label></div>
+      <div class="chip"><input type="checkbox" class="infra" value="Sport / Fitnes" id="inf9"><label for="inf9">🏋️ Fitnes markaz</label></div>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="btn btn-outline" onclick="prev()">← Orqaga</button>
+    <button class="btn btn-primary" onclick="next()">Davom etish →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 4 — BITIM SHARTLARI
+════════════════════════════════════════════════ -->
+<div class="form-section" id="sec-3">
+  <div class="section-head">
+    <div class="eyebrow">Qadam 4 / 6</div>
+    <h2>Bitim shartlari va narx</h2>
+    <p>Sotish, ijara yoki almashtirish — narx va to'lov shartlari.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Bitim maqsadi</div>
+    <div class="chip-group cols2">
+      <div class="chip"><input type="radio" name="bitim" id="b_sotish" value="Sotish"><label for="b_sotish">🤝 Sotish</label></div>
+      <div class="chip"><input type="radio" name="bitim" id="b_ijara" value="Ijaraga berish"><label for="b_ijara">🔑 Ijaraga berish</label></div>
+      <div class="chip"><input type="radio" name="bitim" id="b_olish" value="Sotib olish"><label for="b_olish">🛒 Sotib olish</label></div>
+      <div class="chip"><input type="radio" name="bitim" id="b_ijara_ol" value="Ijaraga olish"><label for="b_ijara_ol">📋 Ijaraga olish</label></div>
+      <div class="chip"><input type="radio" name="bitim" id="b_almas" value="Almashtirish"><label for="b_almas">🔄 Almashtirish</label></div>
+      <div class="chip"><input type="radio" name="bitim" id="b_ipoteka" value="Ipoteka bilan sotish"><label for="b_ipoteka">🏦 Ipoteka bilan</label></div>
+    </div>
+  </div>
+
+  <!-- SOTISH / OLISH narxi -->
+  <div class="card">
+    <div class="card-title">Narx</div>
+    <div class="field-row">
+      <div class="field">
+        <label>Sotish narxi <span class="hint">(USD)</span></label>
+        <input type="number" id="narx_usd" placeholder="Masalan: 65000">
+      </div>
+      <div class="field">
+        <label>Sotish narxi <span class="hint">(So'm)</span></label>
+        <input type="number" id="narx_som" placeholder="Masalan: 850000000">
+      </div>
+      <div class="field">
+        <label>Ijara narxi <span class="hint">(oylik, USD)</span></label>
+        <input type="number" id="ijara_narx" placeholder="Masalan: 400">
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Narx moslashuvchanmi?</label>
+        <div class="chip-group">
+          <div class="chip"><input type="radio" name="kelishish" id="kel_ha" value="Ha, kelishish mumkin"><label for="kel_ha">✅ Ha, kelishish mumkin</label></div>
+          <div class="chip"><input type="radio" name="kelishish" id="kel_yoq" value="Yo'q, qat'iy narx"><label for="kel_yoq">❌ Qat'iy narx</label></div>
+          <div class="chip"><input type="radio" name="kelishish" id="kel_bir" value="Biroz kelishish mumkin"><label for="kel_bir">🔄 Biroz mumkin</label></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TO'LOV -->
+  <div class="card">
+    <div class="card-title">To'lov usullari</div>
+    <div class="chip-group">
+      <div class="chip"><input type="checkbox" class="tolov" value="Naqd (USD)" id="tv1"><label for="tv1">💵 Naqd (USD)</label></div>
+      <div class="chip"><input type="checkbox" class="tolov" value="Naqd (So'm)" id="tv2"><label for="tv2">💴 Naqd (So'm)</label></div>
+      <div class="chip"><input type="checkbox" class="tolov" value="Bank o'tkazmasi" id="tv3"><label for="tv3">🏦 Bank o'tkazma</label></div>
+      <div class="chip"><input type="checkbox" class="tolov" value="Ipoteka (Qishloq qurilish)" id="tv4"><label for="tv4">🏠 Ipoteka (QQ)</label></div>
+      <div class="chip"><input type="checkbox" class="tolov" value="Ipoteka (Tijorat bank)" id="tv5"><label for="tv5">🏦 Ipoteka (tijorat)</label></div>
+      <div class="chip"><input type="checkbox" class="tolov" value="Bo'lib to'lash (murojaat)" id="tv6"><label for="tv6">📅 Bo'lib to'lash</label></div>
+      <div class="chip"><input type="checkbox" class="tolov" value="Cryptocurrency" id="tv7"><label for="tv7">🪙 Kripto</label></div>
+      <div class="chip"><input type="checkbox" class="tolov" value="Boshqa" id="tv8"><label for="tv8">⋯ Boshqa</label></div>
+    </div>
+
+    <div class="conditional visible" id="bolib-blok">
+      <div class="divider"></div>
+      <div class="card-title">Bo'lib to'lash shartlari</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Boshlang'ich to'lov (%)</label>
+          <div class="range-wrap">
+            <input type="range" id="boshlangich" min="0" max="100" step="5" value="30" oninput="updateRange('boshlangich','boshlangich_val','%')">
+            <div class="range-output"><span>0%</span><strong id="boshlangich_val">30%</strong><span>100%</span></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Muddat (oy)</label>
+          <div class="range-wrap">
+            <input type="range" id="muddat" min="3" max="120" step="3" value="24" oninput="updateRange('muddat','muddat_val',' oy')">
+            <div class="range-output"><span>3 oy</span><strong id="muddat_val">24 oy</strong><span>120 oy</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KIMGA SOTILADI -->
+  <div class="card">
+    <div class="card-title">Kimga sotish / ijaraga berish mumkin?</div>
+    <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px">Cheklovlar bo'lsa, belgilang:</p>
+
+    <div class="toggle-row">
+      <div class="toggle-label">
+        👨‍👩‍👧 Oilalarga
+        <small>Bolali oilalar joiz</small>
+      </div>
+      <label class="toggle"><input type="checkbox" id="oilaga" checked><span class="toggle-track"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-label">
+        👤 Yolg'iz shaxslarga
+        <small>Talaba, ishchi va h.k.</small>
+      </div>
+      <label class="toggle"><input type="checkbox" id="yolgiz"><span class="toggle-track"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-label">
+        🏢 Yuridik shaxslarga
+        <small>Kompaniya, tashkilotlar</small>
+      </div>
+      <label class="toggle"><input type="checkbox" id="yuridik_so"><span class="toggle-track"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-label">
+        🌍 Xorijiy fuqarolarga
+        <small>Chet el fuqarolari joiz?</small>
+      </div>
+      <label class="toggle"><input type="checkbox" id="xorijiy"><span class="toggle-track"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-label">
+        🐾 Hayvonlar bilan
+        <small>Uy hayvoni bo'lsa</small>
+      </div>
+      <label class="toggle"><input type="checkbox" id="hayvon"><span class="toggle-track"></span></label>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="btn btn-outline" onclick="prev()">← Orqaga</button>
+    <button class="btn btn-primary" onclick="next()">Davom etish →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 5 — QO'SHIMCHA
+════════════════════════════════════════════════ -->
+<div class="form-section" id="sec-4">
+  <div class="section-head">
+    <div class="eyebrow">Qadam 5 / 6</div>
+    <h2>Qo'shimcha ma'lumotlar</h2>
+    <p>Hujjatlar, vaqt chegarasi va maxsus talablar.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Hujjatlar holati</div>
+    <div class="chip-group cols2">
+      <div class="chip"><input type="radio" name="hujjat" id="hj1" value="Barcha hujjatlar tayyor"><label for="hj1">✅ Barcha hujjatlar tayyor</label></div>
+      <div class="chip"><input type="radio" name="hujjat" id="hj2" value="Qisman tayyor"><label for="hj2">⚠️ Qisman tayyor</label></div>
+      <div class="chip"><input type="radio" name="hujjat" id="hj3" value="Hujjatlashtirish davom etmoqda"><label for="hj3">🔄 Jarayonda</label></div>
+      <div class="chip"><input type="radio" name="hujjat" id="hj4" value="Hujjatlar yo'q (hal qilinadi)"><label for="hj4">❌ Hali yo'q</label></div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="field-row single">
+      <div class="field">
+        <label>Mulk turi <span class="hint">(egalik shakli)</span></label>
+        <div class="chip-group">
+          <div class="chip"><input type="radio" name="mulk_egali" id="me1" value="Shaxsiy mulk"><label for="me1">🔑 Shaxsiy mulk</label></div>
+          <div class="chip"><input type="radio" name="mulk_egali" id="me2" value="Umumiy ulushli mulk"><label for="me2">👥 Ulushli mulk</label></div>
+          <div class="chip"><input type="radio" name="mulk_egali" id="me3" value="Ijaraviy (arenda)"><label for="me3">📄 Arenda</label></div>
+          <div class="chip"><input type="radio" name="mulk_egali" id="me4" value="Meros mulki"><label for="me4">🧬 Meros mulki</label></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Vaqt chegarasi</div>
+    <div class="field-row">
+      <div class="field">
+        <label>Qachongacha sotish/ijaraga berish kerak?</label>
+        <div class="chip-group">
+          <div class="chip"><input type="radio" name="vaqt" id="vq1" value="Shoshilinch (1 hafta)"><label for="vq1">🚨 Shoshilinch (1 hafta)</label></div>
+          <div class="chip"><input type="radio" name="vaqt" id="vq2" value="1 oy ichida"><label for="vq2">📅 1 oy ichida</label></div>
+          <div class="chip"><input type="radio" name="vaqt" id="vq3" value="1-3 oy"><label for="vq3">🗓️ 1–3 oy</label></div>
+          <div class="chip"><input type="radio" name="vaqt" id="vq4" value="Muddat yo'q"><label for="vq4">♾️ Muddat yo'q</label></div>
+        </div>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Ko'rishga qachon qulay?</label>
+        <div class="chip-group">
+          <div class="chip"><input type="radio" name="korsatish" id="ks1" value="Istalgan vaqt"><label for="ks1">✅ Istalgan vaqt</label></div>
+          <div class="chip"><input type="radio" name="korsatish" id="ks2" value="Hafta kunlari"><label for="ks2">📅 Hafta kunlari</label></div>
+          <div class="chip"><input type="radio" name="korsatish" id="ks3" value="Dam olish kunlari"><label for="ks3">🌅 Dam olish kunlari</label></div>
+          <div class="chip"><input type="radio" name="korsatish" id="ks4" value="Oldindan kelishib"><label for="ks4">📞 Oldindan kelishib</label></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Xizmat turlari</div>
+    <div class="chip-group cols2">
+      <div class="chip"><input type="checkbox" class="xizmat" value="Baho baholash (appraisal)" id="xz1"><label for="xz1">📊 Baho baholash</label></div>
+      <div class="chip"><input type="checkbox" class="xizmat" value="Hujjatlashtirish yordami" id="xz2"><label for="xz2">📝 Hujjatlashtirish</label></div>
+      <div class="chip"><input type="checkbox" class="xizmat" value="Fotosessiya / video tur" id="xz3"><label for="xz3">📸 Foto / video tur</label></div>
+      <div class="chip"><input type="checkbox" class="xizmat" value="Reklama va marketing" id="xz4"><label for="xz4">📢 Reklama</label></div>
+      <div class="chip"><input type="checkbox" class="xizmat" value="Ipoteka maslahati" id="xz5"><label for="xz5">🏦 Ipoteka maslahati</label></div>
+      <div class="chip"><input type="checkbox" class="xizmat" value="Yurist / notarius" id="xz6"><label for="xz6">⚖️ Yurist / notarius</label></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Izoh va qo'shimcha talablar</div>
+    <div class="field single">
+      <textarea id="izoh" rows="5" placeholder="Mulk haqida muhim ma'lumotlar, maxsus talablar, shartnoma shartlari yoki boshqa narsalarni shu yerga yozing..."></textarea>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="btn btn-outline" onclick="prev()">← Orqaga</button>
+    <button class="btn btn-primary" onclick="next()">Tasdiqqa o'tish →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 6 — TASDIQ
+════════════════════════════════════════════════ -->
+<div class="form-section" id="sec-5">
+  <div class="section-head">
+    <div class="eyebrow">Qadam 6 / 6</div>
+    <h2>Buyurtmani tasdiqlash</h2>
+    <p>Kiritilgan ma'lumotlarni tekshirib chiqing.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Xulosa</div>
+    <div class="summary-grid" id="summary-grid">
+      <!-- JS tomonidan to'ldiriladi -->
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Shartlar</div>
+    <div class="toggle-row">
+      <div class="toggle-label">
+        Shaxsiy ma'lumotlarni qayta ishlashga rozilik beraman
+        <small>Ma'lumotlar faqat mulk savdosi maqsadida ishlatiladi</small>
+      </div>
+      <label class="toggle"><input type="checkbox" id="shartlar_rozil"><span class="toggle-track"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-label">
+        Agent bilan bog'lanishiga ruxsat beraman
+        <small>Telefon, SMS va WhatsApp orqali</small>
+      </div>
+      <label class="toggle"><input type="checkbox" id="bog_rozil" checked><span class="toggle-track"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-label">
+        Agentlik komissiyasi shartlari bilan tanishdim
+        <small>Standart komissiya: sotish — 2%, ijara — 1 oylik ijara haqi</small>
+      </div>
+      <label class="toggle"><input type="checkbox" id="komissiya_rozil"><span class="toggle-track"></span></label>
+    </div>
+  </div>
+
+  <div id="form-error" style="display:none; background:#fef2f2; border:1px solid #f5c6c6; border-radius:8px; padding:14px 18px; color:var(--danger); font-size:0.85rem; margin-bottom:16px;">
+    ⚠️ Iltimos, barcha majburiy maydonlarni to'ldiring va shartlarga rozi bo'ling.
+  </div>
+
+  <div class="nav-bar">
+    <button class="btn btn-outline" onclick="prev()">← Orqaga</button>
+    <button class="btn btn-success" onclick="submitForm()">✅ Buyurtmani jo'natish</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SUCCESS SCREEN
+════════════════════════════════════════════════ -->
+<div class="success-screen" id="success-screen">
+  <div class="success-icon">✅</div>
+  <h2>Buyurtma qabul qilindi!</h2>
+  <p>Agentimiz sizga <strong>24 soat ichida</strong> murojaat qiladi.<br>Buyurtma raqamingizni saqlab qo'ying:</p>
+  <div class="ref-code" id="ref-code"></div>
+  <p style="margin-top:12px">Savol bo'lsa: <strong>+998 71 200 00 00</strong></p>
+  <button class="btn btn-outline" style="margin-top:24px" onclick="resetForm()">🔄 Yangi buyurtma</button>
+
+  <!-- EXPORT BUTTONS -->
+  <div class="export-section" style="max-width:500px; margin:28px auto 0;">
+    <div class="export-title">📤 Ma'lumotlarni yuklab olish</div>
+    <div class="export-btns">
+      <button class="btn-export btn-pdf" onclick="exportPDF()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        PDF
+      </button>
+      <button class="btn-export btn-excel" onclick="exportExcel()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+        Excel / CSV
+      </button>
+      <button class="btn-export btn-json" onclick="exportJSON()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        JSON
+      </button>
+    </div>
+  </div>
+
+  <div id="print-area" style="display:none"></div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ─── STATE ───────────────────────────────────
+let current = 0;
+const TOTAL = 6;
+
+// ─── NAVIGATION ──────────────────────────────
+function goTo(idx) {
+  document.querySelectorAll('.form-section').forEach((s,i) => s.classList.toggle('active', i===idx));
+  document.querySelectorAll('.step-btn').forEach((b,i) => {
+    b.classList.remove('active','done');
+    if(i===idx) b.classList.add('active');
+    if(i<idx)   b.classList.add('done');
+  });
+  current = idx;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function next() {
+  if(current < TOTAL-1) {
+    if(current === TOTAL-2) buildSummary();
+    goTo(current+1);
+  }
+}
+function prev() {
+  if(current > 0) goTo(current-1);
+}
+
+// ─── CONDITIONALS ────────────────────────────
+document.querySelectorAll('[name=mijoz_tur]').forEach(r => r.addEventListener('change', () => {
+  document.getElementById('yuridik-blok').classList.toggle('visible', r.value==='Yuridik shaxs' && r.checked);
+}));
+
+document.getElementById('gaz').addEventListener('change', function(){
+  document.getElementById('gaz-blok').classList.toggle('visible', this.checked);
+});
+document.getElementById('isitish').addEventListener('change', function(){
+  document.getElementById('isitish-blok').classList.toggle('visible', this.checked);
+});
+
+// Yer uchastka tanlanganda qurilish blokini yashir
+document.querySelectorAll('[name=mulk_tur]').forEach(r => r.addEventListener('change', ()=>{
+  const isYer = r.value === 'Yer uchastkasi' && r.checked;
+  document.getElementById('qurilish-blok').style.opacity = isYer ? '0.4' : '1';
+}));
+
+// ─── RANGE SLIDERS ───────────────────────────
+function updateRange(id, outId, suffix) {
+  document.getElementById(outId).textContent = document.getElementById(id).value + suffix;
+}
+
+// ─── SUMMARY ─────────────────────────────────
+function gVal(id) { const el=document.getElementById(id); return el ? (el.value||'—') : '—'; }
+function gRadio(name) {
+  const el = document.querySelector(`[name=${name}]:checked`);
+  return el ? el.value : '—';
+}
+function gChecks(cls) {
+  return [...document.querySelectorAll(`.${cls}:checked`)].map(e=>e.value).join(', ')||'—';
+}
+function gToggle(id) {
+  const el = document.getElementById(id);
+  return el && el.checked ? 'Ha ✓' : 'Yo\'q';
+}
+
+function buildSummary() {
+  const items = [
+    ['Ism-familiya', gVal('familiya')+' '+gVal('ism')],
+    ['Telefon', gVal('telefon')],
+    ['Mijoz turi', gRadio('mijoz_tur')],
+    ['Mulk turi', gRadio('mulk_tur')],
+    ['Shahar/tuman', gVal('shahar')],
+    ['Maydon', gVal('mayd_umumiy')+' m²'],
+    ['Xonalar', gRadio('xona')],
+    ['Ta\'mir', gRadio('tamir')],
+    ['Bitim maqsadi', gRadio('bitim')],
+    ['Sotish narxi', gVal('narx_usd')+' USD'],
+    ['Ijara narxi', gVal('ijara_narx')+' USD/oy'],
+    ['Gaz', gToggle('gaz')],
+    ['Suv', gToggle('suv')],
+    ['Svet', gToggle('svet')],
+    ['Hujjatlar', gRadio('hujjat')],
+    ['Vaqt chegarasi', gRadio('vaqt')],
+  ];
+  const grid = document.getElementById('summary-grid');
+  grid.innerHTML = items.map(([k,v]) => `
+    <div class="sum-item">
+      <div class="k">${k}</div>
+      <div class="v">${v}</div>
+    </div>`).join('');
+}
+
+// ─── SUBMIT ──────────────────────────────────
+function submitForm() {
+  const roz = document.getElementById('shartlar_rozil');
+  const kom = document.getElementById('komissiya_rozil');
+  const err = document.getElementById('form-error');
+  if(!roz.checked || !kom.checked) {
+    err.style.display='block';
+    return;
+  }
+  err.style.display='none';
+
+  // Generate ref code
+  const ref = 'MP-' + Date.now().toString(36).toUpperCase().slice(-6);
+  document.getElementById('ref-code').textContent = ref;
+
+  document.querySelectorAll('.form-section').forEach(s=>s.classList.remove('active'));
+  document.querySelector('.progress-wrap').style.opacity='0.4';
+  document.getElementById('success-screen').classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function resetForm() {
+  document.getElementById('success-screen').classList.remove('active');
+  document.querySelector('.progress-wrap').style.opacity='1';
+  document.querySelectorAll('input[type=text], input[type=number], input[type=tel], input[type=email], textarea')
+    .forEach(el=>el.value='');
+  document.querySelectorAll('input[type=checkbox]').forEach(el=>el.checked=false);
+  goTo(0);
+}
+
+// ─── COLLECT ALL FORM DATA ───────────────────
+function collectData() {
+  const ref = document.getElementById('ref-code').textContent;
+  const sana = new Date().toLocaleDateString('uz-UZ', {year:'numeric',month:'2-digit',day:'2-digit'});
+
+  return {
+    meta: { ref, sana, vaqt: new Date().toISOString() },
+    mijoz: {
+      familiya:    gVal('familiya'),
+      ism:         gVal('ism'),
+      sharif:      gVal('sharif'),
+      telefon:     gVal('telefon'),
+      telefon2:    gVal('telefon2'),
+      email:       gVal('email'),
+      mijoz_turi:  gRadio('mijoz_tur'),
+      tashkilot:   gVal('tashkilot'),
+      inn:         gVal('inn'),
+      lavozim:     gVal('lavozim'),
+      manba:       gRadio('manba'),
+    },
+    mulk: {
+      turi:          gRadio('mulk_tur'),
+      qurilish:      gRadio('qurilish'),
+      bino_qavat:    gRadio('bino_qavat'),
+      qavat_num:     gVal('qavat_num'),
+      xonalar:       gRadio('xona'),
+      mayd_umumiy:   gVal('mayd_umumiy'),
+      mayd_yashash:  gVal('mayd_yashash'),
+      mayd_oshxona:  gVal('mayd_oshxona'),
+      shahar:        gVal('shahar'),
+      kocha:         gVal('kocha'),
+      yaqin_manzil:  gVal('yaqin'),
+    },
+    kommunikatsiya: {
+      suv:      gToggle('suv'),
+      gaz:      gToggle('gaz'),
+      gaz_turi: gRadio('gaz_tur'),
+      svet:     gToggle('svet'),
+      isitish:  gToggle('isitish'),
+      isit_turi: gRadio('isit_tur'),
+      internet: gToggle('internet'),
+      garaj:    gToggle('garaj'),
+      lift:     gToggle('lift'),
+      tamir:    gRadio('tamir'),
+      ikki_oyna:    gToggle('oyna'),
+      hovuz:        gToggle('hovuz'),
+      security:     gToggle('security'),
+      concierge:    gToggle('concierge'),
+      sport_zal:    gToggle('sport'),
+      infratuzilma: gChecks('infra'),
+    },
+    bitim: {
+      maqsad:        gRadio('bitim'),
+      narx_usd:      gVal('narx_usd'),
+      narx_som:      gVal('narx_som'),
+      ijara_narx:    gVal('ijara_narx'),
+      kelishish:     gRadio('kelishish'),
+      tolov_usul:    gChecks('tolov'),
+      boshlangich:   document.getElementById('boshlangich').value + '%',
+      muddat:        document.getElementById('muddat').value + ' oy',
+      oilaga:        gToggle('oilaga'),
+      yolgiz:        gToggle('yolgiz'),
+      yuridik_so:    gToggle('yuridik_so'),
+      xorijiy:       gToggle('xorijiy'),
+      hayvon:        gToggle('hayvon'),
+    },
+    qoshimcha: {
+      hujjatlar:     gRadio('hujjat'),
+      mulk_egalik:   gRadio('mulk_egali'),
+      vaqt:          gRadio('vaqt'),
+      korsatish:     gRadio('korsatish'),
+      xizmatlar:     gChecks('xizmat'),
+      izoh:          gVal('izoh'),
+    }
+  };
+}
+
+// ─── SANDBOX-SAFE DOWNLOAD ───────────────────
+function sandboxDownload(content, filename, mime) {
+  try {
+    // Method 1: data URI (sandbox-safe)
+    const dataUri = 'data:' + mime + ';charset=utf-8,' + encodeURIComponent(content);
+    const a = document.createElement('a');
+    a.href = dataUri;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } catch(e) {
+    // Method 2: show in modal if download blocked
+    showTextModal(content, filename);
+  }
+}
+
+function showTextModal(content, filename) {
+  let modal = document.getElementById('export-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'export-modal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+    modal.innerHTML = `
+      <div style="background:#fff;border-radius:12px;max-width:640px;width:100%;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
+        <div style="padding:16px 20px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center">
+          <span id="modal-title" style="font-weight:600;font-size:0.9rem"></span>
+          <button onclick="document.getElementById('export-modal').style.display='none'" style="border:none;background:none;font-size:1.4rem;cursor:pointer;color:#666">×</button>
+        </div>
+        <div style="padding:16px 20px;background:#f8f7f5;font-size:0.72rem;color:#666">Matnni to'liq tanlang (Ctrl+A) va nusxa oling (Ctrl+C)</div>
+        <textarea id="modal-content" readonly style="flex:1;border:none;padding:16px 20px;font-family:monospace;font-size:0.8rem;resize:none;outline:none;background:#fff;min-height:300px"></textarea>
+        <div style="padding:12px 20px;border-top:1px solid #eee;display:flex;gap:8px;justify-content:flex-end">
+          <button onclick="document.getElementById('modal-content').select();document.execCommand('copy');this.textContent='✅ Nusxalandi!'" style="padding:8px 18px;background:#c07d3e;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:0.82rem;font-weight:600">📋 Nusxalash</button>
+          <button onclick="document.getElementById('export-modal').style.display='none'" style="padding:8px 18px;background:#eee;border:none;border-radius:6px;cursor:pointer;font-size:0.82rem">Yopish</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+  }
+  document.getElementById('modal-title').textContent = filename;
+  document.getElementById('modal-content').value = content;
+  modal.style.display = 'flex';
+  setTimeout(() => document.getElementById('modal-content').select(), 100);
+}
+
+// ─── JSON EXPORT ─────────────────────────────
+function exportJSON() {
+  const data = collectData();
+  const content = JSON.stringify(data, null, 2);
+  sandboxDownload(content, `mulkpro-${data.meta.ref}.json`, 'application/json');
+}
+
+// ─── CSV / EXCEL EXPORT ──────────────────────
+function exportExcel() {
+  const d = collectData();
+  const rows = [
+    ['Maydon', 'Qiymat'],
+    ['--- UMUMIY ---', ''],
+    ['Buyurtma raqami', d.meta.ref],
+    ['Sana', d.meta.sana],
+    ['--- MIJOZ ---', ''],
+    ['Familiya', d.mijoz.familiya],
+    ['Ism', d.mijoz.ism],
+    ['Sharif', d.mijoz.sharif],
+    ['Telefon', d.mijoz.telefon],
+    ['Tel 2', d.mijoz.telefon2],
+    ['Email', d.mijoz.email],
+    ['Mijoz turi', d.mijoz.mijoz_turi],
+    ['Tashkilot', d.mijoz.tashkilot],
+    ['INN', d.mijoz.inn],
+    ['Manba', d.mijoz.manba],
+    ['--- MULK ---', ''],
+    ['Mulk turi', d.mulk.turi],
+    ['Qurilish turi', d.mulk.qurilish],
+    ['Bino qavatlari', d.mulk.bino_qavat],
+    ['Nechichi qavat', d.mulk.qavat_num],
+    ['Xonalar', d.mulk.xonalar],
+    ['Umumiy maydon (m²)', d.mulk.mayd_umumiy],
+    ['Yashash maydoni (m²)', d.mulk.mayd_yashash],
+    ['Oshxona (m²)', d.mulk.mayd_oshxona],
+    ['Shahar/Tuman', d.mulk.shahar],
+    ["Ko'cha", d.mulk.kocha],
+    ['Yaqin manzillar', d.mulk.yaqin_manzil],
+    ['--- KOMMUNIKATSIYA ---', ''],
+    ['Suv', d.kommunikatsiya.suv],
+    ['Gaz', d.kommunikatsiya.gaz],
+    ['Gaz turi', d.kommunikatsiya.gaz_turi],
+    ['Svet', d.kommunikatsiya.svet],
+    ['Isitish', d.kommunikatsiya.isitish],
+    ['Isitish turi', d.kommunikatsiya.isit_turi],
+    ['Internet', d.kommunikatsiya.internet],
+    ['Garaj', d.kommunikatsiya.garaj],
+    ['Lift', d.kommunikatsiya.lift],
+    ["Ta'mir", d.kommunikatsiya.tamir],
+    ['Ikki oynabop', d.kommunikatsiya.ikki_oyna],
+    ['Hovuz', d.kommunikatsiya.hovuz],
+    ['Xavfsizlik', d.kommunikatsiya.security],
+    ['Infratuzilma', d.kommunikatsiya.infratuzilma],
+    ['--- BITIM ---', ''],
+    ['Bitim maqsadi', d.bitim.maqsad],
+    ['Sotish narxi (USD)', d.bitim.narx_usd],
+    ["Sotish narxi (So'm)", d.bitim.narx_som],
+    ['Ijara narxi (USD/oy)', d.bitim.ijara_narx],
+    ['Kelishish', d.bitim.kelishish],
+    ["To'lov usuli", d.bitim.tolov_usul],
+    ["Boshlang'ich to'lov", d.bitim.boshlangich],
+    ["Bo'lib to'lash muddati", d.bitim.muddat],
+    ['Oilalarga', d.bitim.oilaga],
+    ["Yolg'iz shaxslarga", d.bitim.yolgiz],
+    ['Xorijiy fuqarolarga', d.bitim.xorijiy],
+    ['Hayvon bilan', d.bitim.hayvon],
+    ["--- QO'SHIMCHA ---", ''],
+    ['Hujjatlar', d.qoshimcha.hujjatlar],
+    ['Mulk egalik shakli', d.qoshimcha.mulk_egalik],
+    ['Vaqt chegarasi', d.qoshimcha.vaqt],
+    ["Ko'rishga qulay", d.qoshimcha.korsatish],
+    ['Xizmatlar', d.qoshimcha.xizmatlar],
+    ['Izoh', d.qoshimcha.izoh],
+  ];
+  const bom = '\uFEFF';
+  const csv = bom + rows.map(r => r.map(c => `"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  sandboxDownload(csv, `mulkpro-${d.meta.ref}.csv`, 'text/csv');
+}
+
+// ─── PDF EXPORT — inline modal + print ───────
+function exportPDF() {
+  const d = collectData();
+
+  const rows = [
+    ['Buyurtma raqami', d.meta.ref], ['Sana', d.meta.sana],
+    ['Familiya / Ism', `${d.mijoz.familiya} ${d.mijoz.ism} ${d.mijoz.sharif}`],
+    ['Telefon', d.mijoz.telefon], ['Email', d.mijoz.email],
+    ['Mijoz turi', d.mijoz.mijoz_turi], ['Manba', d.mijoz.manba],
+    ['Mulk turi', d.mulk.turi], ['Qurilish', d.mulk.qurilish],
+    ['Qavat', `${d.mulk.qavat_num} / ${d.mulk.bino_qavat}`],
+    ['Xonalar', d.mulk.xonalar],
+    ['Maydon', `${d.mulk.mayd_umumiy} m² (yashash: ${d.mulk.mayd_yashash} m²)`],
+    ['Joylashuv', `${d.mulk.shahar}, ${d.mulk.kocha}`],
+    ['Yaqin manzil', d.mulk.yaqin_manzil],
+    ['Suv / Gaz / Svet', `${d.kommunikatsiya.suv} / ${d.kommunikatsiya.gaz} / ${d.kommunikatsiya.svet}`],
+    ['Isitish', d.kommunikatsiya.isit_turi || d.kommunikatsiya.isitish],
+    ["Ta'mir", d.kommunikatsiya.tamir],
+    ['Infratuzilma', d.kommunikatsiya.infratuzilma],
+    ['Bitim maqsadi', d.bitim.maqsad],
+    ['Narx (USD)', d.bitim.narx_usd],
+    ["Narx (So'm)", d.bitim.narx_som],
+    ['Ijara (USD/oy)', d.bitim.ijara_narx],
+    ['Kelishish', d.bitim.kelishish],
+    ["To'lov", d.bitim.tolov_usul],
+    ['Hujjatlar', d.qoshimcha.hujjatlar],
+    ['Egalik shakli', d.qoshimcha.mulk_egalik],
+    ['Vaqt', d.qoshimcha.vaqt],
+    ['Xizmatlar', d.qoshimcha.xizmatlar],
+    ['Izoh', d.qoshimcha.izoh],
+  ];
+
+  const tableRows = rows.map(([k,v]) =>
+    `<tr><td style="font-weight:600;background:#f8f8f8;width:38%;padding:7px 10px;border:1px solid #ddd">${k}</td><td style="padding:7px 10px;border:1px solid #ddd">${v||'—'}</td></tr>`
+  ).join('');
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>MulkPro ${d.meta.ref}</title>
+  <style>
+    body{font-family:Arial,sans-serif;padding:28px;color:#1a1a2e;margin:0}
+    .hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #c07d3e;padding-bottom:14px;margin-bottom:20px}
+    .logo{font-size:1.5rem;font-weight:900}.logo span{color:#c07d3e}
+    .ref{background:#fdf6ef;border:1px solid #c07d3e;border-radius:5px;padding:5px 14px;font-family:monospace;font-size:0.95rem;color:#c07d3e;font-weight:700}
+    table{width:100%;border-collapse:collapse;font-size:0.83rem}
+    .foot{margin-top:24px;text-align:center;font-size:0.7rem;color:#aaa;border-top:1px solid #eee;padding-top:10px}
+    @media print{@page{margin:12mm}}
+  </style></head><body>
+  <div class="hdr">
+    <div class="logo">Mulk<span>Pro</span></div>
+    <div class="ref">${d.meta.ref}</div>
+  </div>
+  <p style="margin:0 0 14px;font-size:0.82rem;color:#666">📋 Buyurtma sanasi: <strong>${d.meta.sana}</strong></p>
+  <table>${tableRows}</table>
+  <div class="foot">MulkPro agentligi • Avtomatik yaratilgan • ${new Date().toLocaleString('uz-UZ')}</div>
+  </body></html>`;
+
+  // Inline iframe orqali print — popup yo'q, sandbox-safe
+  let printFrame = document.getElementById('pdf-print-frame');
+  if (printFrame) printFrame.remove();
+
+  printFrame = document.createElement('iframe');
+  printFrame.id = 'pdf-print-frame';
+  printFrame.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:210mm;height:297mm;border:none';
+  document.body.appendChild(printFrame);
+
+  printFrame.onload = function() {
+    try {
+      printFrame.contentWindow.focus();
+      printFrame.contentWindow.print();
+    } catch(e) {
+      // Agar iframe print ham blok bo'lsa — modal ko'rsat
+      showPdfModal(html, d.meta.ref);
+    }
+  };
+
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  printFrame.src = URL.createObjectURL(blob);
+}
+
+function showPdfModal(html, ref) {
+  let modal = document.getElementById('pdf-preview-modal');
+  if (modal) modal.remove();
+
+  modal = document.createElement('div');
+  modal.id = 'pdf-preview-modal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px';
+
+  modal.innerHTML = `
+    <div style="background:#fff;border-radius:12px;width:100%;max-width:750px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,0.4)">
+      <div style="padding:14px 20px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;flex-shrink:0">
+        <span style="font-weight:700;font-size:0.9rem">📄 PDF Ko'rinishi — ${ref}</span>
+        <div style="display:flex;gap:8px">
+          <button onclick="document.getElementById('pdf-iframe').contentWindow.print()" style="padding:7px 16px;background:#dc3545;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:0.82rem;font-weight:600">🖨️ Print / PDF saqlash</button>
+          <button onclick="document.getElementById('pdf-preview-modal').remove()" style="padding:7px 14px;background:#eee;border:none;border-radius:6px;cursor:pointer;font-size:0.82rem">✕ Yopish</button>
+        </div>
+      </div>
+      <iframe id="pdf-iframe" style="flex:1;border:none;min-height:500px"></iframe>
+    </div>`;
+
+  document.body.appendChild(modal);
+
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  document.getElementById('pdf-iframe').src = URL.createObjectURL(blob);
+}
+</script>
+</body>
+</html>

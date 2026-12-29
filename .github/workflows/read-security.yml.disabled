@@ -1,0 +1,31 @@
+name: Protected read checks
+
+on:
+  push:
+    branches: [feature/read-protected-library]
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'bootstrap/**'
+      - 'database/schema.sql'
+      - 'tests/read-security.php'
+      - '.github/workflows/read-security.yml'
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, sqlite3, openssl, mbstring
+          tools: none
+      - name: PHP syntax
+        run: find src bootstrap public tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Reader protection tests
+        run: php tests/read-security.php
+      - name: Reader HTTP integration
+        run: python3 tests/read-http.py

@@ -1,0 +1,40 @@
+Options -Indexes
+DirectoryIndex public/index.php
+
+# Canonical/sitemap uchun bazaviy URL. Auto-detect ham ishlaydi, bu aniq qotiradi.
+<IfModule mod_env.c>
+    SetEnv APP_URL "https://dnorqobulov.uz"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Enable after SSL is installed.
+    # RewriteCond %{HTTPS} !=on
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+    # If the project root is the web root, keep /public out of visible URLs.
+    RewriteCond %{THE_REQUEST} \s/+public/([^\s?]*) [NC]
+    RewriteRule ^public/(.*)$ /$1 [R=301,L]
+
+    # Never expose application internals or writable/private data.
+    RewriteRule ^(?:bootstrap|src|database|data|storage|tools|legacy)(?:/|$) - [F,L,NC]
+    RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L]
+    RewriteRule \.(?:sqlite|sql|log|md|lock|bak|backup|corrupt|ini|env)$ - [F,L,NC]
+
+    # Serve real public assets when the host points at the project root.
+    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f [OR]
+    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -d
+    RewriteRule ^(.+)$ public/$1 [L]
+
+    # Front controller.
+    RewriteRule ^$ public/index.php [L]
+    RewriteRule . public/index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>

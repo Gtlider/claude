@@ -1,0 +1,107 @@
+/* One shared CMS header for every /admin page, including LogsDash. */
+.admin-shell {
+  width: 100%;
+  max-width: 1480px;
+  margin-inline: auto;
+  padding: 22px clamp(12px, 2.6vw, 36px) 40px;
+  box-sizing: border-box;
+}
+.admin-skip {
+  position: fixed; z-index: 300; left: 16px; top: 12px;
+  transform: translateY(-170%); padding: 10px 14px;
+  border-radius: 10px; background: #1b4c92; color: #fff;
+  font-weight: 750;
+}
+.admin-skip:focus { transform: translateY(0); }
+.admin-top {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 150;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 22px);
+  padding: 10px 12px;
+  margin-bottom: 26px;
+  border: 1px solid #dce6f1;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .96);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 9px 30px rgba(28, 49, 84, .11);
+}
+.admin-top .admin-brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-width: 0; flex: 0 0 auto; color: #1b2b45;
+  text-decoration: none;
+}
+.admin-brand-mark {
+  display: grid; place-items: center; width: 37px; height: 37px;
+  flex: 0 0 37px; border-radius: 11px;
+  background: linear-gradient(135deg, #183b71, #2a69ba);
+  color: #fff; font-size: 12px; font-weight: 900; letter-spacing: -.04em;
+  box-shadow: 0 4px 10px rgba(29, 78, 146, .20);
+}
+.admin-brand-copy { display: flex; flex-direction: column; gap: 2px; }
+.admin-brand-copy strong { font-size: .92rem; line-height: 1.15; letter-spacing: -.02em; }
+.admin-brand-copy strong span { color: #3673ba; }
+.admin-brand-copy small { font-size: .68rem; line-height: 1.2; color: #73829b; }
+.admin-nav {
+  flex: 1 1 auto; min-width: 0; width: 100%;
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 4px;
+  overflow-x: auto; overflow-y: hidden;
+  padding: 3px 2px 6px;
+  scroll-behavior: smooth;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin; scrollbar-color: #b7c8df transparent;
+  -webkit-overflow-scrolling: touch;
+}
+.admin-nav > a, .admin-nav > form { flex: 0 0 auto; }
+.admin-nav > a {
+  position: relative; display: inline-flex; align-items: center;
+  white-space: nowrap; padding: 9px 12px;
+  border-radius: 9px; color: #52657f; text-decoration: none;
+  font-size: .82rem; font-weight: 700; line-height: 1.35;
+  transition: background .15s ease, color .15s ease;
+}
+.admin-nav > a:hover { background: #eef4fc; color: #1d589d; }
+.admin-nav > a[aria-current="page"] {
+  background: #e4effc; color: #194d91;
+  box-shadow: inset 0 0 0 1px #cfdef4;
+}
+.admin-nav > a[aria-current="page"]::before {
+  content: ""; position: absolute; left: 50%; bottom: 2px;
+  width: 17px; height: 2px; transform: translateX(-50%);
+  border-radius: 3px; background: #347bd0;
+}
+.admin-nav .admin-nav-site { color: #365e8d; }
+.admin-nav .admin-nav-logout { margin: 0; }
+.admin-nav .admin-nav-logout .btn {
+  white-space: nowrap; background: #f2f5fa; color: #50617b;
+  padding: 9px 12px; border: 1px solid #dce5ee;
+  font-size: .82rem; font-weight: 700; border-radius: 9px;
+}
+.admin-nav .admin-nav-logout .btn:hover { background: #fff0ef; color: #a3333a; border-color: #f1c8ca; }
+.admin-nav > a:focus-visible, .admin-brand:focus-visible,
+.admin-nav button:focus-visible { outline: 3px solid #5a99e7; outline-offset: 2px; }
+.admin-content { min-width: 0; }
+.admin-footer { margin-top: 38px; }
+@media (max-width: 850px) {
+  .admin-shell { padding: 12px 12px 26px; }
+  .admin-top {
+    flex-direction: column; align-items: stretch;
+    gap: 5px; padding: 8px 10px 6px;
+    margin-bottom: 20px; border-radius: 12px;
+  }
+  .admin-top .admin-brand { padding: 0 2px; }
+  .admin-brand-mark { width: 29px; height: 29px; flex-basis: 29px; border-radius: 8px; font-size: 10px; }
+  .admin-brand-copy strong { font-size: .84rem; }
+  .admin-brand-copy small { display: none; }
+  .admin-nav { gap: 4px; padding-block: 1px 4px; }
+  .admin-nav > a { font-size: .78rem; padding: 7px 10px; }
+  .admin-nav .admin-nav-logout .btn { font-size: .78rem; padding: 7px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-nav { scroll-behavior: auto; }
+  .admin-nav > a { transition: none; }
+}

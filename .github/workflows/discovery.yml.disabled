@@ -1,0 +1,38 @@
+name: Public blog discovery
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '21 5 * * *'
+  workflow_run:
+    workflows: ["SYSdc safe deploy"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  public-check:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/discovery-smoke.py
+      - uses: actions/cache/restore@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: .indexnow-state.json
+          key: indexnow-v1-${{ github.run_id }}
+          restore-keys: indexnow-v1-
+      - name: Notify IndexNow of changed public URLs
+        if: github.ref == 'refs/heads/main'
+        run: |
+          before=$(sha256sum .indexnow-state.json 2>/dev/null || true)
+          python3 tools/indexnow.py
+          if [ "$before" != "$(sha256sum .indexnow-state.json)" ]; then echo "SAVE_INDEXNOW=yes" >> "$GITHUB_ENV"; fi
+      - uses: actions/cache/save@v4
+        if: env.SAVE_INDEXNOW == 'yes'
+        with:
+          path: .indexnow-state.json
+          key: indexnow-v1-${{ github.run_id }}

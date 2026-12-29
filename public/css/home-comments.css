@@ -1,0 +1,83 @@
+/* Bosh sahifaning ochiq muhokama bo‘limi; asosiy main.css o‘zgarmaydi. */
+.home-discussion {
+  padding-top: clamp(54px, 8vw, 104px);
+  padding-bottom: clamp(54px, 8vw, 92px);
+}
+.home-discussion-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: clamp(12px, 2vw, 26px);
+}
+.home-discussion-heading .section-kicker {
+  margin-bottom: 16px;
+}
+.home-discussion-heading h2 {
+  max-width: 17ch;
+  margin-bottom: 16px;
+  letter-spacing: -.04em;
+  line-height: 1.13;
+}
+.home-discussion-intro {
+  max-width: 750px;
+}
+.home-discussion-intro .section-lead {
+  max-width: 64ch;
+  margin: 0;
+}
+.home-discussion-symbol {
+  flex: none;
+  font: 700 clamp(5rem, 13vw, 10rem)/.9 var(--font-head);
+  color: var(--accent);
+  opacity: .32;
+  user-select: none;
+}
+.home-discussion .comments-zone {
+  max-width: none;
+  margin: clamp(24px, 4vw, 42px) 0 0;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+}
+.home-discussion .comments-head {
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.home-discussion .comments-kicker {
+  font-size: .79rem;
+}
+.home-discussion .comments-seeall {
+  min-height: 40px;
+  padding: 5px 0;
+}
+.home-discussion .comments-stream {
+  min-height: 84px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.home-discussion .comments-add {
+  margin-top: 22px;
+  min-height: 46px;
+}
+.home-discussion .comments-stream-empty {
+  font-size: .92rem;
+}
+.home-discussion-hint {
+  max-width: 70ch;
+  margin: 18px 0 0;
+  font-size: .82rem;
+  line-height: 1.7;
+  color: var(--text-soft);
+}
+@media (max-width: 650px) {
+  .home-discussion-symbol { font-size: 5rem; }
+  .home-discussion .comments-zone { padding: 18px 16px 22px; }
+  .home-discussion .comments-stream { min-height: 78px; }
+  .home-discussion-heading h2 { max-width: 20ch; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-discussion .comments-track { animation: none; }
+}

@@ -1,0 +1,305 @@
+/*
+ * DN / COMMENTS · ixcham suhbat UI.
+ * Oldingi main.css va moderatsiya qatlamlariga tegmaymiz.
+ * CSS fayli layout'da BARCHA mavjud stillardan keyin ulanadi.
+ */
+.comments-zone {
+  padding-top: 16px;
+  padding-bottom: 34px;
+}
+.comments-zone .comments-head {
+  margin-bottom: 12px;
+  gap: 12px;
+}
+.comments-head-main {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.comments-zone .comments-kicker {
+  font-weight: 700;
+  letter-spacing: .10em;
+}
+.comments-count {
+  font: 600 .72rem/1.4 var(--font-body);
+  color: var(--text-soft);
+}
+.comments-zone .comments-seeall {
+  padding: 6px 0 6px 8px;
+  min-height: 36px;
+  font-weight: 650;
+  color: var(--accent);
+}
+.comments-zone .comments-stream,
+.home-discussion .comments-zone .comments-stream {
+  display: block;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+.comments-zone .comments-track { display: none; }
+.comments-zone .comments-stream-empty {
+  display: block;
+  height: auto;
+  padding: 16px 8px;
+  font-size: .87rem;
+  color: var(--text-soft);
+}
+.comments-zone .comments-stream-empty[hidden],
+.comments-zone .comments-load-more[hidden],
+.comments-chat-dialog .comments-load-more[hidden] { display: none !important; }
+.comment-thread-preview {
+  min-width: 0;
+  padding: 13px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.comment-thread-preview:first-of-type { padding-top: 5px; }
+.comment-thread-preview:last-child { border-bottom: 0; padding-bottom: 6px; }
+.comment-chat-message {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
+  min-width: 0;
+}
+.comment-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 15%, var(--bg-main));
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line));
+  font: 750 .77rem/1 var(--font-body);
+}
+.comment-avatar.is-small { width: 25px; height: 25px; font-size: .68rem; }
+.comment-bubble {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 10px 12px 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px 13px 13px 13px;
+  background: var(--bg-main);
+  color: var(--text-main);
+}
+.comment-message-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-bottom: 5px;
+}
+.comment-author { font: 750 .81rem/1.35 var(--font-body); overflow-wrap: anywhere; }
+.comment-timestamp { color: var(--text-soft); font: 500 .69rem/1.4 var(--font-body); white-space: nowrap; }
+.comment-message-content { min-width: 0; overflow-wrap: anywhere; }
+.comment-message-text {
+  margin: 0;
+  color: var(--text-main);
+  font: 400 .87rem/1.55 var(--font-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.comment-message-quote {
+  margin: 0 0 8px;
+  padding: 5px 8px;
+  border-inline-start: 2px solid var(--accent);
+  border-radius: 0 5px 5px 0;
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg-card));
+  color: var(--text-soft);
+  font: 500 .81rem/1.45 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.comment-inline-replies {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0 15px;
+  padding: 0 0 0 14px;
+  border-inline-start: 2px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+}
+.comment-inline-replies .comment-chat-message {
+  grid-template-columns: 25px minmax(0, 1fr);
+  gap: 8px;
+}
+.comment-inline-replies .comment-bubble {
+  background: var(--bg-card);
+  padding: 8px 10px;
+  border-radius: 4px 11px 11px 11px;
+}
+.comment-inline-replies .comment-message-meta { margin-bottom: 3px; }
+.comment-inline-replies .comment-message-text { font-size: .82rem; line-height: 1.48; }
+.comment-thread-actions,
+.comment-node-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  padding: 7px 0 0 39px;
+}
+.comment-text-action {
+  appearance: none;
+  border: 0;
+  padding: 5px 0;
+  background: transparent;
+  color: var(--accent);
+  font: 650 .76rem/1.4 var(--font-body);
+  cursor: pointer;
+  text-align: start;
+}
+.comment-text-action:hover,
+.comment-text-action:focus-visible { text-decoration: underline; }
+.comment-thread-open { color: var(--text-soft); }
+.comments-zone .comments-load-more,
+.comments-chat-dialog .comments-load-more {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  margin: 8px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg-main);
+  color: var(--accent);
+  font: 700 .78rem/1.4 var(--font-body);
+  cursor: pointer;
+}
+.comments-zone .comments-load-more:hover,
+.comments-chat-dialog .comments-load-more:hover { border-color: var(--accent); }
+.comments-zone .comments-add {
+  margin-top: 12px;
+  padding: 9px 16px;
+  min-height: 39px;
+  font-size: .81rem;
+}
+.comments-chat-dialog {
+  box-sizing: border-box;
+  position: fixed;
+  width: min(550px, calc(100vw - 24px));
+  max-height: min(86dvh, 740px);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+  color: var(--text-main);
+  box-shadow: 0 24px 80px rgba(0,0,0,.22);
+}
+.comments-chat-dialog .comments-dialog-close {
+  position: absolute;
+  z-index: 2;
+  inset: 12px 12px auto auto;
+  float: none;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  line-height: 1;
+}
+.comments-chat-dialog .comments-dialog-body {
+  box-sizing: border-box;
+  max-height: min(86dvh, 740px);
+  padding: 19px 18px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.comments-chat-dialog .comments-dialog-title {
+  margin: 0 38px 14px 0;
+  font: 750 1.12rem/1.4 var(--font-body);
+}
+.comment-conversation { display: grid; gap: 8px; }
+.comment-node { padding: 0; border: 0; }
+.comment-node > .comment-chat-message,
+.comment-node > .comment-node-actions,
+.comment-node > .comment-chat-composer {
+  margin-inline-start: calc(min(var(--comment-depth, 0), 3) * 13px);
+}
+.comment-node .comment-node-actions { padding-top: 2px; padding-bottom: 2px; }
+.comment-node .comment-chat-message.is-root .comment-bubble {
+  background: color-mix(in srgb, var(--accent) 5%, var(--bg-main));
+}
+.comment-reply-context {
+  display: block;
+  color: var(--accent);
+  font: 650 .72rem/1.5 var(--font-body);
+  padding-bottom: 4px;
+}
+.comment-dialog-loading { color: var(--text-soft); font-size: .85rem; }
+.comments-chat-dialog .comments-dialog-new {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  font-size: .8rem;
+}
+.comments-chat-dialog .comments-all-list { gap: 6px; margin: 0; }
+.comments-chat-dialog .comments-all-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 12px;
+  border-radius: 10px;
+  padding: 10px 11px;
+  align-items: center;
+}
+.comments-chat-dialog .comments-all-row strong { grid-column: 1; font-size: .81rem; }
+.comments-chat-dialog .comments-all-row span {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: .8rem;
+}
+.comments-chat-dialog .comments-all-row em { grid-column: 2; grid-row: 1; font-size: .72rem; }
+.comment-chat-composer {
+  margin: 9px 0 3px 39px;
+  padding: 11px;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-main);
+}
+.comments-chat-dialog .comment-chat-composer { margin-left: 0; }
+.comment-chat-composer .comment-composer-label { font: 700 .78rem var(--font-body); }
+.comment-chat-composer input:not(.comment-hp), .comment-chat-composer textarea {
+  font: 400 .86rem/1.5 var(--font-body);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--bg-card);
+}
+.comment-chat-composer textarea { min-height: 68px; }
+.comment-composer-footer { display: flex; gap: 9px; align-items: center; justify-content: space-between; }
+.comment-chat-composer .comment-send {
+  margin-inline-start: auto;
+  padding: 8px 14px;
+  font-size: .8rem;
+  min-height: 35px;
+}
+.comment-chat-composer .comment-send:disabled { opacity: .6; cursor: not-allowed; }
+.comment-chat-composer .comment-form-msg { font-size: .76rem; line-height: 1.5; }
+.home-discussion { padding-top: clamp(35px, 5vw, 62px); padding-bottom: clamp(40px, 5vw, 64px); }
+.home-discussion .home-discussion-heading { padding-bottom: 4px; }
+.home-discussion .home-discussion-heading h2 { margin-bottom: 10px; }
+.home-discussion .comments-zone {
+  margin: 17px 0 0;
+  padding: 17px 19px 19px;
+}
+.home-discussion .comments-zone .comments-head { margin-bottom: 11px; }
+.home-discussion .home-discussion-hint { margin-top: 10px; }
+@media (max-width: 600px) {
+  .comments-zone { padding-inline: 13px; }
+  .home-discussion .comments-zone { padding: 15px 12px 17px; }
+  .comment-chat-message { grid-template-columns: 27px minmax(0,1fr); gap: 7px; }
+  .comment-avatar { width: 27px; height: 27px; }
+  .comment-thread-actions { padding-inline-start: 34px; gap: 3px 11px; }
+  .comment-inline-replies { margin-inline-start: 12px; padding-inline-start: 9px; }
+  .comment-bubble { padding: 9px 10px; }
+  .comments-chat-dialog .comments-dialog-body { padding: 16px 12px 15px; }
+  .comment-chat-composer { margin-left: 0; }
+  .comment-composer-footer { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .comments-chat-dialog, .comment-thread-preview { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "sync",
+    "nom": "Sync",
+    "tagline": "C++/Qt sinxronizatsiya tizimi",
+    "tavsif": "Fayllarni qurilmalar o'rtasida ishonchli sinxronlaydi. Clean Architecture: domen qatlami UI'dan butunlay mustaqil.",
+    "stack": ["C++", "Qt", "Clean Architecture"],
+    "yil": 2025,
+    "links": { "demo": "", "code": "" },
+    "galaxy": { "pos": [2.2, 0.7, -7] }
+  },
+  {
+    "id": "quiz-platform",
+    "nom": "Quiz Platform",
+    "tagline": "Brauzerda ishlaydigan test tajribasi",
+    "tavsif": "Statik savollar banki, tasodifiy tartib, jonli natija va yakuniy hisob. Hozirgi demo ballni brauzerda hisoblaydi; attestatsiya uchun backend tekshiruvi kerak.",
+    "stack": ["HTML", "JavaScript", "JSON"],
+    "yil": 2025,
+    "links": { "demo": "https://quiz.dnorqobulov.uz/", "code": "" },
+    "galaxy": { "pos": [-2.6, -0.9, -15] }
+  },
+  {
+    "id": "report-dashboard",
+    "nom": "Report Dashboard",
+    "tagline": "Do'kon hisobotlari paneli",
+    "tavsif": "Kunlik do'kon hisobotlarini bitta panelga yig'adi: admin qulfi, tarix va Telegram'ga avtomatik eksport.",
+    "stack": ["Express", "MongoDB", "Tailwind"],
+    "yil": 2024,
+    "links": { "demo": "", "code": "" },
+    "galaxy": { "pos": [2.9, 1.3, -23] }
+  },
+  {
+    "id": "docx-builder",
+    "nom": "DOCX Builder",
+    "tagline": "Akademik hujjat generatori",
+    "tavsif": "Toza JSON ma'lumotdan formatlangan akademik hujjat yasaydi — qo'lda formatlash bilan yo'qotiladigan soatlarni qaytaradi.",
+    "stack": ["Python", "python-docx", "JSON"],
+    "yil": 2024,
+    "links": { "demo": "", "code": "" },
+    "galaxy": { "pos": [-1.9, -1.4, -31] }
+  },
+  {
+    "id": "dualizm",
+    "nom": "Dualizm",
+    "tagline": "Shu saytning o'zi",
+    "tavsif": "Bitta kontent, ikki dunyo: kun va tun. PHP/SQLite CMS, Canvas va faqat kerak bo'lganda yuklanadigan Three.js tajribasi.",
+    "stack": ["Vanilla JS", "Canvas 2D", "Three.js (lazy)"],
+    "yil": 2026,
+    "links": { "demo": "", "code": "" },
+    "galaxy": { "pos": [0.8, 0.9, -39] }
+  }
+]

@@ -1,0 +1,83 @@
+<header class="fixed left-4 right-4 top-4 z-30 mx-auto flex max-w-7xl items-center justify-between gap-3 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--bg-card)]/90 px-4 py-3 shadow-[var(--shadow)] backdrop-blur-xl transition-all duration-[420ms] sm:left-6 sm:right-6 lg:left-8 lg:right-8">
+  <a href="#top" class="font-['Imperial_Script'] text-3xl leading-none text-[var(--text-main)] transition-colors duration-[420ms] sm:text-4xl">
+    Davlatbek Norqobulov
+  </a>
+
+  <div class="relative">
+    <button
+      id="theme-switcher"
+      class="inline-flex min-h-11 items-center gap-3 rounded-[var(--radius-button)] border border-[var(--border)] bg-[var(--bg-main)] px-4 text-xs font-black uppercase tracking-normal text-[var(--text-main)] shadow-[var(--shadow)] transition-all duration-[420ms] hover:border-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+      type="button"
+      aria-label="Tun tomonni ko'rish yoki kun holatiga qaytish"
+      aria-pressed="false"
+    >
+      <span data-theme-dot class="h-2.5 w-2.5 rounded-full bg-[var(--accent)] shadow-[0_0_20px_var(--accent)]"></span>
+      <span data-theme-switch-label>Tun tomonni ko'r</span>
+    </button>
+
+    <div
+      data-theme-hint
+      class="pointer-events-none absolute right-0 top-[calc(100%+10px)] w-56 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--bg-card)] p-3 text-xs font-bold leading-5 text-[var(--text-muted)] shadow-[var(--shadow)] transition-all duration-[420ms] max-md:hidden"
+    >
+      Portfolio ikkinchi dunyoga ega. Technical tomonini ochib ko'r.
+    </div>
+  </div>
+</header>
+
+<nav class="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2 sm:bottom-6 sm:right-6" aria-label="Page pagination">
+  <a
+    href="#top"
+    class="group flex h-10 w-10 items-center justify-center overflow-hidden rounded-[var(--radius-button)] border border-[var(--border)] bg-[var(--bg-card)]/85 text-[var(--text-main)] shadow-[var(--shadow)] backdrop-blur-xl transition-all duration-300 hover:w-[124px] hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:w-[124px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+    aria-label="Go to top"
+  >
+    <svg class="h-4 w-4 shrink-0 fill-none stroke-current stroke-[2.4]" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 19V5" />
+      <path d="m5 12 7-7 7 7" />
+    </svg>
+    <span class="ml-0 max-w-0 overflow-hidden whitespace-nowrap text-xs font-bold opacity-0 transition-all duration-300 group-hover:ml-2 group-hover:max-w-[78px] group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:max-w-[78px] group-focus-visible:opacity-100">
+      Top
+    </span>
+  </a>
+
+  <a
+    href="#work"
+    class="group flex h-10 w-10 items-center justify-center overflow-hidden rounded-[var(--radius-button)] border border-[var(--border)] bg-[var(--bg-card)]/85 text-[var(--text-main)] shadow-[var(--shadow)] backdrop-blur-xl transition-all duration-300 hover:w-[124px] hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:w-[124px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+    aria-label="Go to work"
+  >
+    <svg class="h-4 w-4 shrink-0 fill-none stroke-current stroke-[2.2]" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h2.2l1.4 2H17.5A2.5 2.5 0 0 1 20 9.5v7A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-9Z" />
+      <path d="M4 10h16" />
+    </svg>
+    <span class="ml-0 max-w-0 overflow-hidden whitespace-nowrap text-xs font-bold opacity-0 transition-all duration-300 group-hover:ml-2 group-hover:max-w-[78px] group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:max-w-[78px] group-focus-visible:opacity-100">
+      Work
+    </span>
+  </a>
+
+  <a
+    href="#about"
+    class="group flex h-10 w-10 items-center justify-center overflow-hidden rounded-[var(--radius-button)] border border-[var(--border)] bg-[var(--bg-card)]/85 text-[var(--text-main)] shadow-[var(--shadow)] backdrop-blur-xl transition-all duration-300 hover:w-[124px] hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:w-[124px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+    aria-label="Go to about"
+  >
+    <svg class="h-4 w-4 shrink-0 fill-none stroke-current stroke-[2.2]" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
+      <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
+    </svg>
+    <span class="ml-0 max-w-0 overflow-hidden whitespace-nowrap text-xs font-bold opacity-0 transition-all duration-300 group-hover:ml-2 group-hover:max-w-[78px] group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:max-w-[78px] group-focus-visible:opacity-100">
+      About
+    </span>
+  </a>
+
+  <a
+    href="#contact"
+    class="group flex h-10 w-10 items-center justify-center overflow-hidden rounded-[var(--radius-button)] border border-[var(--border)] bg-[var(--bg-card)]/85 text-[var(--text-main)] shadow-[var(--shadow)] backdrop-blur-xl transition-all duration-300 hover:w-[124px] hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:w-[124px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+    aria-label="Go to contact"
+  >
+    <svg class="h-4 w-4 shrink-0 fill-none stroke-current stroke-[2.2]" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 6.5h16v11H4z" />
+      <path d="m4 7 8 6 8-6" />
+    </svg>
+    <span class="ml-0 max-w-0 overflow-hidden whitespace-nowrap text-xs font-bold opacity-0 transition-all duration-300 group-hover:ml-2 group-hover:max-w-[78px] group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:max-w-[78px] group-focus-visible:opacity-100">
+      Contact
+    </span>
+  </a>
+</nav>

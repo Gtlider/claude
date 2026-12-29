@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tg Post — MarkdownV2 / Rich Message Yuboruvchi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-950:#050a14;
+    --navy-900:#0a1122;
+    --navy-800:#0f1830;
+    --navy-700:#152140;
+    --navy-600:#1c2c52;
+    --blue:#2ea9ff;
+    --blue-bright:#5fc4ff;
+    --gold:#d4af37;
+    --gold-dim:#8a7229;
+    --text:#e8edf7;
+    --text-dim:#8a95ad;
+    --danger:#ff5c6c;
+    --ok:#3ddc97;
+    --mono:'IBM Plex Mono', ui-monospace, monospace;
+    --sans:'Inter', system-ui, sans-serif;
+    --display:'Space Grotesk', var(--sans);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(46,169,255,0.12), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(212,175,55,0.08), transparent 60%),
+      var(--navy-950);
+    color:var(--text);
+    font-family:var(--sans);
+    padding:32px 20px 80px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;}
+
+  header{margin-bottom:28px;}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--gold);
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{content:'';width:22px;height:1px;background:var(--gold-dim);}
+  h1{
+    font-family:var(--display);
+    font-size:clamp(28px,4vw,40px);
+    font-weight:700;
+    margin:10px 0 6px;
+    letter-spacing:-0.01em;
+  }
+  h1 span{color:var(--blue-bright);}
+  .sub{color:var(--text-dim);font-size:14.5px;max-width:680px;line-height:1.55;}
+
+  .grid{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:20px;
+    margin-top:28px;
+  }
+  @media (max-width:880px){ .grid{grid-template-columns:1fr;} }
+
+  .panel{
+    background:linear-gradient(180deg, var(--navy-800), var(--navy-900));
+    border:1px solid var(--navy-600);
+    border-radius:14px;
+    padding:22px;
+    position:relative;
+    overflow:hidden;
+  }
+  .panel::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg, transparent, rgba(212,175,55,.5), transparent);
+  }
+  .panel h2{
+    font-family:var(--display);
+    font-size:14px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--text-dim);
+    margin:0 0 16px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .tag{
+    font-family:var(--mono);font-size:11px;color:var(--blue-bright);
+    background:rgba(46,169,255,0.1);border:1px solid rgba(46,169,255,0.25);
+    padding:3px 8px;border-radius:20px;
+  }
+  .tag.beta{color:var(--gold);background:rgba(212,175,55,0.1);border-color:rgba(212,175,55,0.3);}
+
+  label{
+    display:block;font-size:12.5px;color:var(--text-dim);margin-bottom:6px;font-weight:500;
+  }
+  .field{margin-bottom:16px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media (max-width:520px){ .row2{grid-template-columns:1fr;} }
+
+  input[type=text], input[type=password], textarea{
+    width:100%;
+    background:var(--navy-950);
+    border:1px solid var(--navy-600);
+    color:var(--text);
+    border-radius:8px;
+    padding:11px 12px;
+    font-family:var(--mono);
+    font-size:13.5px;
+    outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  input::placeholder, textarea::placeholder{color:#4a5674;}
+  input:focus, textarea:focus{
+    border-color:var(--blue);
+    box-shadow:0 0 0 3px rgba(46,169,255,0.15);
+  }
+  .input-with-btn{position:relative;}
+  .input-with-btn input{padding-right:64px;}
+  .mini-btn{
+    position:absolute;right:5px;top:5px;bottom:5px;
+    background:var(--navy-700);border:1px solid var(--navy-600);
+    color:var(--text-dim);border-radius:6px;
+    font-family:var(--mono);font-size:11px;padding:0 10px;cursor:pointer;
+  }
+  .mini-btn:hover{color:var(--text);border-color:var(--blue);}
+
+  /* mode toggle pills */
+  .mode-toggle{
+    display:flex;gap:8px;margin-bottom:16px;background:var(--navy-950);
+    border:1px solid var(--navy-600);border-radius:10px;padding:4px;
+  }
+  .mode-toggle label{
+    flex:1;text-align:center;margin:0;padding:9px 8px;border-radius:7px;
+    font-size:12.5px;font-weight:600;cursor:pointer;color:var(--text-dim);
+    transition:background .15s, color .15s;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .mode-toggle input{display:none;}
+  .mode-toggle input:checked + label{background:var(--navy-700);color:var(--text);}
+  .mode-toggle .pill-beta{
+    font-family:var(--mono);font-size:9px;color:var(--gold);
+    background:rgba(212,175,55,0.12);padding:1px 5px;border-radius:8px;
+  }
+
+  .quick-inserts{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+  .chip-btn{
+    background:var(--navy-700);border:1px solid var(--navy-600);color:var(--text-dim);
+    font-family:var(--mono);font-size:11.5px;padding:6px 11px;border-radius:20px;cursor:pointer;
+  }
+  .chip-btn:hover{color:var(--text);border-color:var(--blue);}
+
+  textarea{
+    min-height:260px;
+    resize:vertical;
+    line-height:1.6;
+  }
+
+  .counter{
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:var(--mono);font-size:11.5px;color:var(--text-dim);
+    margin-top:8px;
+  }
+  .counter b{color:var(--text);font-weight:600;}
+  .counter.over b{color:var(--danger);}
+  .bar{height:3px;background:var(--navy-600);border-radius:3px;overflow:hidden;margin-top:6px;}
+  .bar > div{height:100%;background:linear-gradient(90deg, var(--blue), var(--blue-bright));transition:width .15s;}
+  .bar.over > div{background:var(--danger);}
+
+  .status-line{
+    font-family:var(--mono);font-size:12px;margin-top:10px;
+    display:flex;align-items:center;gap:8px;min-height:18px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--text-dim);flex-shrink:0;}
+  .status-line.ok .dot{background:var(--ok);box-shadow:0 0 8px var(--ok);}
+  .status-line.err .dot{background:var(--danger);box-shadow:0 0 8px var(--danger);}
+  .status-line.ok{color:var(--ok);}
+  .status-line.err{color:var(--danger);}
+
+  .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;}
+  button.primary, button.secondary{
+    font-family:var(--sans);font-weight:600;font-size:14px;
+    padding:12px 20px;border-radius:8px;border:none;cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;
+    transition:transform .1s, box-shadow .15s, opacity .15s;
+  }
+  button.primary{
+    background:linear-gradient(135deg, var(--blue), #1b7fd1);
+    color:#04101f;
+    box-shadow:0 8px 20px -8px rgba(46,169,255,0.6);
+  }
+  button.primary:hover{transform:translateY(-1px);}
+  button.primary:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+  button.secondary{
+    background:var(--navy-700);color:var(--text);border:1px solid var(--navy-600);
+  }
+  button.secondary:hover{border-color:var(--gold-dim);}
+  .spinner{
+    width:14px;height:14px;border-radius:50%;
+    border:2px solid rgba(4,16,31,0.3);border-top-color:#04101f;
+    animation:spin .7s linear infinite;display:none;
+  }
+  .loading .spinner{display:inline-block;}
+  .loading .btn-text{display:none;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* Telegram-style preview bubble */
+  .tg-shell{
+    background:#0e1621;
+    border-radius:12px;
+    padding:16px;
+    border:1px solid var(--navy-600);
+  }
+  .tg-bubble{
+    background:#182533;
+    border-radius:12px;
+    padding:12px 14px;
+    color:#e9edef;
+    font-size:14.5px;
+    line-height:1.5;
+    max-width:100%;
+    word-wrap:break-word;
+    white-space:pre-wrap;
+  }
+  .tg-bubble b{color:#fff;font-weight:700;}
+  .tg-bubble i{color:#dfe7ef;}
+  .tg-bubble code{
+    background:rgba(0,0,0,0.25);padding:1px 5px;border-radius:4px;
+    font-family:var(--mono);font-size:13px;
+  }
+  .tg-bubble pre{
+    background:rgba(0,0,0,0.3);padding:10px;border-radius:8px;
+    overflow-x:auto;font-family:var(--mono);font-size:12.5px;margin:8px 0;white-space:pre;
+  }
+  .tg-bubble a{color:#6cb8ff;text-decoration:none;}
+  .tg-bubble blockquote{
+    border-left:3px solid var(--gold);
+    margin:6px 0;padding:2px 0 2px 10px;color:#c9d3df;
+  }
+  .tg-bubble table{border-collapse:collapse;margin:8px 0;font-size:13px;width:100%;}
+  .tg-bubble th, .tg-bubble td{border:1px solid #33475c;padding:5px 9px;}
+  .tg-bubble th{background:#1f2f3f;}
+  .tg-bubble img{max-width:100%;border-radius:8px;display:block;margin:6px 0;}
+  .tg-bubble .img-fallback{color:#6cb8ff;font-style:italic;}
+  .tg-bubble .empty{color:#5b6b7c;font-style:italic;}
+  .preview-note{
+    margin-top:10px;font-size:11.5px;color:var(--text-dim);font-family:var(--mono);
+    background:var(--navy-950);border:1px solid var(--navy-600);border-radius:8px;padding:8px 10px;
+  }
+
+  details{margin-top:14px;}
+  summary{
+    cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--text-dim);
+    user-select:none;
+  }
+  summary:hover{color:var(--blue-bright);}
+  .raw-box{
+    margin-top:10px;background:var(--navy-950);border:1px solid var(--navy-600);
+    border-radius:8px;padding:12px;font-family:var(--mono);font-size:12px;
+    color:#9fb3d1;white-space:pre-wrap;word-break:break-word;max-height:200px;overflow-y:auto;
+  }
+
+  .rules{
+    margin-top:24px;font-size:12.5px;color:var(--text-dim);line-height:1.7;
+  }
+  .rules code{
+    background:var(--navy-950);padding:1px 6px;border-radius:5px;color:var(--blue-bright);
+    font-family:var(--mono);font-size:11.5px;border:1px solid var(--navy-600);
+  }
+  footer{
+    text-align:center;margin-top:40px;color:#4a5674;font-size:11.5px;font-family:var(--mono);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">MarkdownV2 · Rich Message · Bot API</div>
+    <h1>Telegram'ga <span>rasm va jadvalli</span> post yuborish</h1>
+    <p class="sub">Matnni oddiy markdown uslubida yoz — rasm (<code>![alt](url)</code>) va jadval qo'sh. Tizim rejimga qarab uni Telegram MarkdownV2'ga (qat'iy escape bilan) yoki yangi Rich Message API'ga (Bot API 10.1) aylantirib yuboradi.</p>
+  </header>
+
+  <div class="grid">
+
+    <!-- LEFT: input panel -->
+    <div class="panel">
+      <h2>Post</h2>
+
+      <div class="mode-toggle">
+        <input type="radio" name="sendMode" id="modeMv2" value="mv2" checked>
+        <label for="modeMv2">MarkdownV2 (oddiy)</label>
+        <input type="radio" name="sendMode" id="modeRich" value="rich">
+        <label for="modeRich">Rich Message <span class="pill-beta">BETA</span></label>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="botToken">Bot Token</label>
+          <div class="input-with-btn">
+            <input type="password" id="botToken" placeholder="123456789:AA...">
+            <button class="mini-btn" type="button" id="toggleToken">Ko'rsat</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="chatId">Channel / Group ID</label>
+          <input type="text" id="chatId" placeholder="@kanal yoki -1001234567890">
+        </div>
+      </div>
+
+      <div class="quick-inserts">
+        <button class="chip-btn" type="button" id="insertImage">+ Rasm qo'shish</button>
+        <button class="chip-btn" type="button" id="insertTable">+ Jadval qo'shish</button>
+        <button class="chip-btn" type="button" id="insertQuote">+ Iqtibos</button>
+      </div>
+
+      <div class="field" style="margin-bottom:6px;">
+        <label for="postText">Post matni</label>
+        <textarea id="postText" placeholder="# Sarlavha
+
+**Qalin**, _egik_, ~~chizilgan~~, `kod` va [link](https://example.com).
+
+![Rasm tavsifi](https://example.com/rasm.jpg)
+
+| Metrika | Qiymat |
+| --- | --- |
+| Tezlik | 42 ms |
+
+> Iqtibos shu tarzda yoziladi"></textarea>
+      </div>
+      <div class="counter" id="counter">
+        <span id="counterLabel">UTF-16 belgilar</span>
+        <span><b id="charCount">0</b> / <span id="charLimit">4096</span></span>
+      </div>
+      <div class="bar" id="bar"><div style="width:0%"></div></div>
+
+      <div class="actions">
+        <button class="primary" id="sendBtn" type="button">
+          <span class="spinner"></span>
+          <span class="btn-text">Yuborish</span>
+        </button>
+        <button class="secondary" id="checkBtn" type="button">Botni tekshirish</button>
+        <button class="secondary" id="copyBtn" type="button">Xom matnni nusxalash</button>
+      </div>
+
+      <div class="status-line" id="status"><span class="dot"></span><span id="statusText"></span></div>
+
+      <details>
+        <summary id="rawSummary">Telegram'ga jo'natiladigan xom matnni ko'rish</summary>
+        <div class="raw-box" id="rawBox">—</div>
+      </details>
+
+      <div class="rules" id="rulesBox"></div>
+    </div>
+
+    <!-- RIGHT: preview panel -->
+    <div class="panel">
+      <h2>Jonli ko'rinish <span class="tag" id="previewTag">PREVIEW</span></h2>
+      <div class="tg-shell">
+        <div class="tg-bubble" id="previewBubble"><span class="empty">Post matni shu yerda Telegram xabari sifatida ko'rinadi...</span></div>
+      </div>
+      <div class="preview-note" id="previewNote"></div>
+    </div>
+
+  </div>
+
+  <footer>Token hech qayerga saqlanmaydi — faqat brauzer xotirasida, shu sahifa ochiq turgan vaqtda ishlatiladi.</footer>
+</div>
+
+<script>
+(function(){
+  const SPECIAL = /[_*\[\]()~`>#+\-=|{}.!]/g;
+
+  function escapePlain(s){
+    return s.replace(/\\/g, '\\\\').replace(SPECIAL, '\\$&');
+  }
+  function escapeHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // ---------- Block-level parser (shared by MV2 + preview renderers) ----------
+  function splitTableRow(line){
+    let t = line.trim();
+    if(t.startsWith('|')) t = t.slice(1);
+    if(t.endsWith('|')) t = t.slice(0,-1);
+    return t.split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g,'|'));
+  }
+  function isTableSep(line){
+    return /^\s*\|?[\s:|-]+\|?\s*$/.test(line) && line.includes('-');
+  }
+
+  function parseBlocks(input){
+    const lines = input.replace(/\r\n/g,'\n').split('\n');
+    const blocks = [];
+    let i = 0;
+    while(i < lines.length){
+      const line = lines[i];
+
+      const fence = line.match(/^```(\w*)\s*$/);
+      if(fence){
+        const lang = fence[1] || '';
+        let j = i+1; const codeLines = [];
+        while(j < lines.length && !/^```\s*$/.test(lines[j])){ codeLines.push(lines[j]); j++; }
+        blocks.push({type:'code', lang, content: codeLines.join('\n')});
+        i = (j < lines.length) ? j+1 : j;
+        continue;
+      }
+
+      if(line.includes('|') && i+1 < lines.length && isTableSep(lines[i+1])){
+        const headers = splitTableRow(line);
+        const alignRow = splitTableRow(lines[i+1]);
+        const aligns = alignRow.map(c => {
+          const t = c.trim();
+          if(/^:-+:$/.test(t)) return 'center';
+          if(/^-+:$/.test(t)) return 'right';
+          if(/^:-+$/.test(t)) return 'left';
+          return null;
+        });
+        let j = i+2; const rows = [];
+        while(j < lines.length && lines[j].includes('|') && lines[j].trim() !== ''){
+          rows.push(splitTableRow(lines[j])); j++;
+        }
+        blocks.push({type:'table', headers, aligns, rows});
+        i = j; continue;
+      }
+
+      if(/^ {0,3}([-*_]){3,}\s*$/.test(line)){ blocks.push({type:'hr'}); i++; continue; }
+
+      const heading = line.match(/^ {0,3}(#{1,6})\s+(.*)$/);
+      if(heading){ blocks.push({type:'heading', level: heading[1].length, text: heading[2].trim()}); i++; continue; }
+
+      if(/^ {0,3}>\s?/.test(line)){
+        const qLines = []; let j = i;
+        while(j < lines.length && /^ {0,3}>\s?/.test(lines[j])){ qLines.push(lines[j].replace(/^ {0,3}>\s?/,'')); j++; }
+        blocks.push({type:'blockquote', text: qLines.join('\n')});
+        i = j; continue;
+      }
+
+      if(/^(\s*)[-*+]\s+/.test(line)){
+        const items = []; let j = i;
+        while(j < lines.length && /^(\s*)[-*+]\s+/.test(lines[j])){ items.push(lines[j].replace(/^(\s*)[-*+]\s+/,'')); j++; }
+        blocks.push({type:'ul', items});
+        i = j; continue;
+      }
+
+      if(/^(\s*)\d+\.\s+/.test(line)){
+        const items = []; let j = i;
+        while(j < lines.length && /^(\s*)\d+\.\s+/.test(lines[j])){ items.push(lines[j].replace(/^(\s*)\d+\.\s+/,'')); j++; }
+        blocks.push({type:'ol', items});
+        i = j; continue;
+      }
+
+      if(line.trim() === ''){ blocks.push({type:'blank'}); i++; continue; }
+
+      blocks.push({type:'para', text: line});
+      i++;
+    }
+    return blocks;
+  }
+
+  // ---------- inline scanners ----------
+  function inlineToMV2(text){
+    let out = ''; let i = 0; const n = text.length;
+    while(i < n){
+      if(text[i] === '`'){
+        const j = text.indexOf('`', i+1);
+        if(j !== -1){ out += '`' + text.slice(i+1,j).replace(/\\/g,'\\\\').replace(/`/g,'\\`') + '`'; i=j+1; continue; }
+      }
+      if(text[i] === '!' && text[i+1] === '['){
+        const close = text.indexOf(']', i+2);
+        if(close !== -1 && text[close+1] === '('){
+          const urlEnd = text.indexOf(')', close+2);
+          if(urlEnd !== -1){
+            const alt = text.slice(i+2, close) || 'rasm';
+            const url = text.slice(close+2, urlEnd).replace(/\\/g,'\\\\').replace(/\)/g,'\\)');
+            out += '\uD83D\uDDBC ' + '[' + escapePlain(alt) + '](' + url + ')';
+            i = urlEnd+1; continue;
+          }
+        }
+      }
+      if(text.startsWith('**', i)){ const j = text.indexOf('**', i+2); if(j!==-1){ out += '*' + inlineToMV2(text.slice(i+2,j)) + '*'; i=j+2; continue; } }
+      if(text.startsWith('__', i)){ const j = text.indexOf('__', i+2); if(j!==-1){ out += '__' + inlineToMV2(text.slice(i+2,j)) + '__'; i=j+2; continue; } }
+      if(text.startsWith('~~', i)){ const j = text.indexOf('~~', i+2); if(j!==-1){ out += '~' + inlineToMV2(text.slice(i+2,j)) + '~'; i=j+2; continue; } }
+      if(text.startsWith('||', i)){ const j = text.indexOf('||', i+2); if(j!==-1){ out += '||' + inlineToMV2(text.slice(i+2,j)) + '||'; i=j+2; continue; } }
+      if(text[i] === '['){
+        const close = text.indexOf(']', i+1);
+        if(close !== -1 && text[close+1] === '('){
+          const urlEnd = text.indexOf(')', close+2);
+          if(urlEnd !== -1){
+            const linkText = text.slice(i+1, close);
+            const url = text.slice(close+2, urlEnd).replace(/\\/g,'\\\\').replace(/\)/g,'\\)');
+            out += '[' + escapePlain(linkText) + '](' + url + ')';
+            i = urlEnd+1; continue;
+          }
+        }
+      }
+      if(text[i] === '*'){ const j = text.indexOf('*', i+1); if(j!==-1 && j>i+1){ out += '_' + inlineToMV2(text.slice(i+1,j)) + '_'; i=j+1; continue; } }
+      if(text[i] === '_'){ const j = text.indexOf('_', i+1); if(j!==-1 && j>i+1){ out += '_' + inlineToMV2(text.slice(i+1,j)) + '_'; i=j+1; continue; } }
+      out += escapePlain(text[i]); i++;
+    }
+    return out;
+  }
+
+  function inlineToHtml(text, imgAsFallback){
+    let out = ''; let i = 0; const n = text.length;
+    while(i < n){
+      if(text[i] === '`'){
+        const j = text.indexOf('`', i+1);
+        if(j !== -1){ out += '<code>' + escapeHtml(text.slice(i+1,j)) + '</code>'; i=j+1; continue; }
+      }
+      if(text[i] === '!' && text[i+1] === '['){
+        const close = text.indexOf(']', i+2);
+        if(close !== -1 && text[close+1] === '('){
+          const urlEnd = text.indexOf(')', close+2);
+          if(urlEnd !== -1){
+            const alt = text.slice(i+2, close) || 'rasm';
+            const url = text.slice(close+2, urlEnd);
+            if(imgAsFallback){
+              out += '<span class="img-fallback">\uD83D\uDDBC ' + escapeHtml(alt) + '</span>';
+            } else {
+              out += '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(alt) + '">';
+            }
+            i = urlEnd+1; continue;
+          }
+        }
+      }
+      if(text.startsWith('**', i)){ const j = text.indexOf('**', i+2); if(j!==-1){ out += '<b>' + inlineToHtml(text.slice(i+2,j), imgAsFallback) + '</b>'; i=j+2; continue; } }
+      if(text.startsWith('__', i)){ const j = text.indexOf('__', i+2); if(j!==-1){ out += '<u>' + inlineToHtml(text.slice(i+2,j), imgAsFallback) + '</u>'; i=j+2; continue; } }
+      if(text.startsWith('~~', i)){ const j = text.indexOf('~~', i+2); if(j!==-1){ out += '<s>' + inlineToHtml(text.slice(i+2,j), imgAsFallback) + '</s>'; i=j+2; continue; } }
+      if(text.startsWith('||', i)){ const j = text.indexOf('||', i+2); if(j!==-1){ out += '<span style="background:#3a4a5c;border-radius:3px;padding:0 2px;">' + inlineToHtml(text.slice(i+2,j), imgAsFallback) + '</span>'; i=j+2; continue; } }
+      if(text[i] === '['){
+        const close = text.indexOf(']', i+1);
+        if(close !== -1 && text[close+1] === '('){
+          const urlEnd = text.indexOf(')', close+2);
+          if(urlEnd !== -1){
+            const linkText = text.slice(i+1, close);
+            const url = text.slice(close+2, urlEnd);
+            out += '<a href="'+escapeHtml(url)+'" target="_blank" rel="noopener">' + escapeHtml(linkText) + '</a>';
+            i = urlEnd+1; continue;
+          }
+        }
+      }
+      if(text[i] === '*'){ const j = text.indexOf('*', i+1); if(j!==-1 && j>i+1){ out += '<i>' + inlineToHtml(text.slice(i+1,j), imgAsFallback) + '</i>'; i=j+1; continue; } }
+      if(text[i] === '_'){ const j = text.indexOf('_', i+1); if(j!==-1 && j>i+1){ out += '<i>' + inlineToHtml(text.slice(i+1,j), imgAsFallback) + '</i>'; i=j+1; continue; } }
+      out += escapeHtml(text[i]); i++;
+    }
+    return out;
+  }
+
+  // ---------- table -> ascii (for MV2 pre-block fallback) ----------
+  function tableToAscii(b){
+    const cols = b.headers.length;
+    const widths = new Array(cols).fill(0);
+    [b.headers, ...b.rows].forEach(row => row.forEach((cell,idx) => { widths[idx] = Math.max(widths[idx]||0, (cell||'').length); }));
+    const padRow = row => row.map((cell,idx) => (cell||'').padEnd(widths[idx])).join(' | ');
+    const lines = [padRow(b.headers), widths.map(w => '-'.repeat(w)).join('-|-')];
+    b.rows.forEach(row => lines.push(padRow(row)));
+    return lines.join('\n');
+  }
+
+  // ---------- MV2 renderer ----------
+  function blocksToMV2(blocks){
+    return blocks.map(b => {
+      switch(b.type){
+        case 'code': {
+          const escaped = b.content.replace(/\\/g,'\\\\').replace(/`/g,'\\`');
+          return '```' + b.lang + '\n' + escaped + '\n```';
+        }
+        case 'table': {
+          const ascii = tableToAscii(b).replace(/\\/g,'\\\\').replace(/`/g,'\\`');
+          return '```\n' + ascii + '\n```';
+        }
+        case 'hr': return '──────────';
+        case 'heading': return '*' + inlineToMV2(b.text) + '*';
+        case 'blockquote': return b.text.split('\n').map(l => '>' + inlineToMV2(l)).join('\n');
+        case 'ul': return b.items.map(it => '• ' + inlineToMV2(it)).join('\n');
+        case 'ol': return b.items.map((it,idx) => (idx+1) + '\\. ' + inlineToMV2(it)).join('\n');
+        case 'blank': return '';
+        case 'para': return inlineToMV2(b.text);
+      }
+      return '';
+    }).join('\n');
+  }
+
+  function markdownToMV2(input){ return blocksToMV2(parseBlocks(input)); }
+
+  // ---------- Preview renderer (mode-aware: 'mv2' shows real fallback, 'rich' shows full render) ----------
+  function tableToHtml(b){
+    let html = '<table>';
+    html += '<tr>' + b.headers.map((h,idx) => '<th style="text-align:'+(b.aligns[idx]||'left')+';">' + inlineToHtml(h,false) + '</th>').join('') + '</tr>';
+    b.rows.forEach(row => {
+      html += '<tr>' + row.map((c,idx) => '<td style="text-align:'+(b.aligns[idx]||'left')+';">' + inlineToHtml(c,false) + '</td>').join('') + '</tr>';
+    });
+    html += '</table>';
+    return html;
+  }
+
+  function blocksToHtml(blocks, mode){
+    const rich = mode === 'rich';
+    return blocks.map(b => {
+      switch(b.type){
+        case 'code': return '<pre>' + escapeHtml(b.content) + '</pre>';
+        case 'table': return rich ? tableToHtml(b) : '<pre>' + escapeHtml(tableToAscii(b)) + '</pre>';
+        case 'hr': return '<hr style="border:none;border-top:1px solid #3a4a5c;">';
+        case 'heading': {
+          const size = Math.max(14, 20 - b.level);
+          return '<div style="font-weight:700;font-size:'+size+'px;margin:4px 0;">' + inlineToHtml(b.text, !rich) + '</div>';
+        }
+        case 'blockquote': return '<blockquote>' + b.text.split('\n').map(l=>inlineToHtml(l, !rich)).join('<br>') + '</blockquote>';
+        case 'ul': return b.items.map(it => '&nbsp;&nbsp;• ' + inlineToHtml(it, !rich)).join('<br>');
+        case 'ol': return b.items.map((it,idx) => '&nbsp;&nbsp;' + (idx+1) + '. ' + inlineToHtml(it, !rich)).join('<br>');
+        case 'blank': return '';
+        case 'para': return inlineToHtml(b.text, !rich);
+      }
+      return '';
+    }).join('\n');
+  }
+
+  function markdownToPreviewHtml(input, mode){ return blocksToHtml(parseBlocks(input), mode); }
+
+  function utf8ByteLength(str){ return new TextEncoder().encode(str).length; }
+
+  // ---------- Wiring ----------
+  const $ = id => document.getElementById(id);
+  const textarea = $('postText');
+  const charCount = $('charCount');
+  const charLimit = $('charLimit');
+  const counterLabel = $('counterLabel');
+  const counter = $('counter');
+  const bar = $('bar');
+  const barInner = bar.querySelector('div');
+  const rawBox = $('rawBox');
+  const rawSummary = $('rawSummary');
+  const previewBubble = $('previewBubble');
+  const previewNote = $('previewNote');
+  const previewTag = $('previewTag');
+  const rulesBox = $('rulesBox');
+  const statusLine = $('status');
+  const statusText = $('statusText');
+  const sendBtn = $('sendBtn');
+  const checkBtn = $('checkBtn');
+  const copyBtn = $('copyBtn');
+  const tokenInput = $('botToken');
+  const chatInput = $('chatId');
+  const toggleToken = $('toggleToken');
+  const modeRadios = document.getElementsByName('sendMode');
+
+  const LIMIT_MV2 = 4096;
+  const LIMIT_RICH_BYTES = 32768;
+  let lastPayloadText = '';
+
+  function currentMode(){
+    for(const r of modeRadios) if(r.checked) return r.value;
+    return 'mv2';
+  }
+
+  const RULES_MV2 = `<strong style="color:var(--text)">MarkdownV2 rejimi qoidalari:</strong><br>
+• <code>**qalin**</code> → <code>*qalin*</code> · <code>*egik*</code> → <code>_egik_</code> · <code>~~chiziq~~</code> → <code>~chiziq~</code><br>
+• <code># Sarlavha</code> → qalin qator (heading yo'q) · <code>&gt; iqtibos</code> → blockquote<br>
+• <strong>Rasm</strong> → faqat 🖼 + link ko'rinishida chiqadi (rasm o'zi ko'rinmaydi)<br>
+• <strong>Jadval</strong> → monospace matn bloki (<code>\`\`\`</code>) sifatida chiqadi<br>
+• Qolgan barcha maxsus belgilar avtomatik <code>\\</code> bilan escape qilinadi`;
+
+  const RULES_RICH = `<strong style="color:var(--gold)">Rich Message (Bot API 10.1, 2026-yil iyun) — beta:</strong><br>
+• <code>sendRichMessage</code> metodi orqali, xom markdown to'g'ridan-to'g'ri Telegram serveriga yuboriladi (o'zimiz escape qilmaymiz)<br>
+• Rasm (<code>![alt](url)</code>) va jadval haqiqiy holida ko'rinadi, headinglar, quote'lar ham to'liq ishlaydi<br>
+• Rasm manzili ochiq http(s) URL bo'lishi shart (fayl yuklash emas)<br>
+• Limit: 32768 bayt / 500 blok<br>
+• <strong>Diqqat:</strong> bu API bir necha oy oldingina chiqqan, hali rasmiy hujjatlari to'liq emas — avval shaxsiy/test kanalda sinab ko'ring`;
+
+  function updateModeUI(){
+    const mode = currentMode();
+    if(mode === 'rich'){
+      counterLabel.textContent = 'UTF-8 bayt';
+      charLimit.textContent = LIMIT_RICH_BYTES;
+      previewTag.textContent = 'RICH PREVIEW';
+      previewTag.classList.add('beta');
+      rawSummary.textContent = "Telegram'ga jo'natiladigan xom Rich Markdown matnini ko'rish";
+      rulesBox.innerHTML = RULES_RICH;
+      previewNote.textContent = "Bu — Rich Message rejimida chiqadigan taxminiy ko'rinish: rasm va jadval to'liq render bo'ladi.";
+    } else {
+      counterLabel.textContent = 'UTF-16 belgilar';
+      charLimit.textContent = LIMIT_MV2;
+      previewTag.textContent = 'PREVIEW';
+      previewTag.classList.remove('beta');
+      rawSummary.textContent = "Telegram'ga jo'natiladigan xom MarkdownV2 (escape qilingan) matnni ko'rish";
+      rulesBox.innerHTML = RULES_MV2;
+      previewNote.textContent = "Bu — MarkdownV2 rejimida haqiqatda chiqadigan ko'rinish: rasm faqat link, jadval esa monospace blok bo'ladi.";
+    }
+    render();
+  }
+
+  function render(){
+    const raw = textarea.value;
+    const mode = currentMode();
+
+    let len, limit, over;
+    if(mode === 'rich'){
+      lastPayloadText = raw;
+      len = utf8ByteLength(raw);
+      limit = LIMIT_RICH_BYTES;
+    } else {
+      const converted = markdownToMV2(raw);
+      lastPayloadText = converted;
+      len = [...converted].length;
+      limit = LIMIT_MV2;
+    }
+    over = len > limit;
+
+    charCount.textContent = len;
+    counter.classList.toggle('over', over);
+    barInner.style.width = Math.min(100, (len/limit)*100) + '%';
+    bar.classList.toggle('over', over);
+
+    rawBox.textContent = lastPayloadText || '—';
+
+    if(raw.trim() === ''){
+      previewBubble.innerHTML = '<span class="empty">Post matni shu yerda Telegram xabari sifatida ko\'rinadi...</span>';
+    } else {
+      previewBubble.innerHTML = markdownToPreviewHtml(raw, mode);
+    }
+  }
+
+  textarea.addEventListener('input', render);
+  for(const r of modeRadios) r.addEventListener('change', updateModeUI);
+  updateModeUI();
+
+  function insertAtCursor(snippet){
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const before = textarea.value.slice(0, start);
+    const after = textarea.value.slice(end);
+    const needsNL = before.length && !before.endsWith('\n\n') ? (before.endsWith('\n') ? '\n' : '\n\n') : '';
+    textarea.value = before + needsNL + snippet + '\n' + after;
+    textarea.focus();
+    const pos = (before + needsNL + snippet + '\n').length;
+    textarea.setSelectionRange(pos, pos);
+    render();
+  }
+
+  $('insertImage').addEventListener('click', () => insertAtCursor('![Rasm tavsifi](https://example.com/rasm.jpg)'));
+  $('insertTable').addEventListener('click', () => insertAtCursor('| Ustun 1 | Ustun 2 |\n| --- | --- |\n| Qiymat A | Qiymat B |\n| Qiymat C | Qiymat D |'));
+  $('insertQuote').addEventListener('click', () => insertAtCursor('> Iqtibos matni shu yerda'));
+
+  toggleToken.addEventListener('click', function(){
+    const isPw = tokenInput.type === 'password';
+    tokenInput.type = isPw ? 'text' : 'password';
+    toggleToken.textContent = isPw ? "Berkit" : "Ko'rsat";
+  });
+
+  function setStatus(kind, msg){
+    statusLine.className = 'status-line' + (kind ? ' ' + kind : '');
+    statusText.textContent = msg;
+  }
+
+  copyBtn.addEventListener('click', async function(){
+    try{ await navigator.clipboard.writeText(lastPayloadText); setStatus('ok', 'Nusxalandi.'); }
+    catch(e){ setStatus('err', "Nusxalab bo'lmadi: " + e.message); }
+  });
+
+  checkBtn.addEventListener('click', async function(){
+    const token = tokenInput.value.trim();
+    if(!token){ setStatus('err', 'Avval bot token kiriting.'); return; }
+    setStatus('', 'Tekshirilmoqda...');
+    try{
+      const resp = await fetch('https://api.telegram.org/bot' + token + '/getMe');
+      const data = await resp.json();
+      if(data.ok) setStatus('ok', 'Bot topildi: @' + data.result.username + ' (' + data.result.first_name + ')');
+      else setStatus('err', 'Xato: ' + (data.description || "token noto'g'ri"));
+    }catch(e){ setStatus('err', 'Ulanishda xato: ' + e.message); }
+  });
+
+  sendBtn.addEventListener('click', async function(){
+    const token = tokenInput.value.trim();
+    const chatId = chatInput.value.trim();
+    const raw = textarea.value;
+    const mode = currentMode();
+
+    if(!token){ setStatus('err', 'Bot token kiritilmagan.'); return; }
+    if(!chatId){ setStatus('err', 'Channel yoki Group ID kiritilmagan.'); return; }
+    if(!raw.trim()){ setStatus('err', "Post matni bo'sh."); return; }
+
+    let endpoint, body;
+    if(mode === 'rich'){
+      if(utf8ByteLength(raw) > LIMIT_RICH_BYTES){ setStatus('err', 'Matn 32768 baytdan uzun.'); return; }
+      endpoint = 'sendRichMessage';
+      body = { chat_id: chatId, rich_message: { markdown: raw } };
+    } else {
+      const converted = markdownToMV2(raw);
+      if([...converted].length > LIMIT_MV2){ setStatus('err', 'Matn ' + LIMIT_MV2 + ' belgidan uzun.'); return; }
+      endpoint = 'sendMessage';
+      body = { chat_id: chatId, text: converted, parse_mode: 'MarkdownV2' };
+    }
+
+    sendBtn.classList.add('loading');
+    sendBtn.disabled = true;
+    setStatus('', 'Yuborilmoqda...');
+
+    try{
+      const resp = await fetch('https://api.telegram.org/bot' + token + '/' + endpoint, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+      });
+      const data = await resp.json();
+      if(data.ok){
+        setStatus('ok', 'Yuborildi ✓ (message_id: ' + data.result.message_id + ')');
+      } else {
+        let extra = '';
+        if(mode === 'rich') extra = ' — Rich Message API yangi, bot huquqlari yoki chat turi mos kelmasligi mumkin.';
+        setStatus('err', 'Telegram xatosi: ' + data.description + extra);
+      }
+    }catch(e){
+      setStatus('err', 'Tarmoq xatosi: ' + e.message);
+    }finally{
+      sendBtn.classList.remove('loading');
+      sendBtn.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# data/ — standart holatda yopiq (DB, ichki/maxfiy fayllar himoyalanadi).
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+
+# Istisno: statik frontend (js/galaxy.js) o'qiydigan ochiq JSON kontenti.
+# projects.json va coding.json — maxfiy emas, ochiq portfolio ma'lumoti.
+<FilesMatch "\.json$">
+    <IfModule mod_authz_core.c>
+        Require all granted
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Allow from all
+    </IfModule>
+</FilesMatch>

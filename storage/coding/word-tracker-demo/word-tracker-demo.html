@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Word Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+
+<body class="bg-slate-950 text-white min-h-screen p-4 sm:p-8">
+
+<div x-data="wordTracker()" class="max-w-5xl mx-auto space-y-5">
+
+  <!-- KEYWORDS INPUT -->
+  <div>
+    <label class="block text-sm text-slate-400 mb-2">So‘zlarni shu yerga tashlang</label>
+    <textarea
+      x-model="raw"
+      @input="parse()"
+      class="w-full h-28 rounded-2xl bg-slate-900 border border-slate-700 p-4 outline-none focus:border-blue-500 resize-none"
+      placeholder="Masalan: banan, olma, kitob, maktab, muvaffaqiyat..."
+    ></textarea>
+  </div>
+
+  <!-- KEYWORDS DISPLAY -->
+  <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+    <div class="flex flex-wrap gap-2">
+      <template x-for="word in words" :key="word.id">
+        <div
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800 transition whitespace-nowrap"
+          :class="word.count ? 'ring-1 ring-white/20' : ''"
+        >
+          <input
+            type="checkbox"
+            :checked="word.count > 0"
+            readonly
+            class="accent-current pointer-events-none"
+            :style="{color: word.color}"
+          >
+          <span
+            :style="{color: word.color}"
+            :class="word.count ? 'line-through font-bold' : ''"
+            x-text="word.text"
+          ></span>
+          <sup
+            x-show="word.count"
+            class="text-[10px] text-slate-400 font-bold"
+            x-text="word.count"
+          ></sup>
+        </div>
+      </template>
+      <span x-show="!words.length" class="text-sm text-slate-500">Hali so‘zlar yo‘q</span>
+    </div>
+  </div>
+
+  <!-- EDITOR -->
+  <div class="relative" @mouseup="selectionChanged()" @keyup="selectionChanged()">
+    <div
+      id="editor"
+      contenteditable="true"
+      spellcheck="false"
+      @input="debouncedUpdate()"
+      class="min-h-[300px] max-h-[65vh] overflow-y-auto rounded-2xl bg-white text-slate-900 p-5 text-lg leading-8 outline-none shadow-xl"
+      data-placeholder="Matn yozishni boshlang..."
+    ></div>
+
+    <!-- SELECTION DIALOG (POP-UP) -->
+    <div
+      x-show="dialog.show"
+      x-transition
+      @click.outside="closeDialog()"
+      class="fixed z-50 w-72 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-3"
+      :style="`left:${dialog.x}px;top:${dialog.y}px`"
+    >
+      <div class="text-xs text-slate-400 mb-1">Tanlangan:</div>
+      <div class="font-bold text-white mb-3 truncate" x-text="dialog.text"></div>
+      <div class="text-xs text-slate-400 mb-2">Qaysi so‘zga bog‘lash?</div>
+
+      <div class="max-h-40 overflow-y-auto space-y-1">
+        <template x-for="word in filteredWords" :key="word.id">
+          <button
+            @click="bindSelection(word)"
+            class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-800 flex items-center gap-2 transition"
+            :class="normalize(word.text) === normalize(dialog.text) ? 'bg-slate-800 ring-1 ring-blue-500' : ''"
+          >
+            <span
+              class="w-2 h-2 rounded-full flex-shrink-0"
+              :style="{background: word.color}"
+            ></span>
+
+            <span x-text="word.text" class="font-medium text-slate-200"></span>
+
+            <span 
+              x-show="distance(dialog.text, word.text) <= 2" 
+              class="text-[10px] bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded ml-1 font-bold"
+            >
+              Tavsiya
+            </span>
+
+            <span
+              x-show="word.count"
+              class="ml-auto text-xs text-slate-500"
+              x-text="word.count"
+            ></span>
+          </button>
+        </template>
+      </div>
+
+      <button
+        @click="closeDialog()"
+        class="w-full mt-2 py-2 text-sm text-slate-500 hover:text-white transition"
+      >
+        Bekor qilish
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+function wordTracker() {
+  return {
+    raw: '',
+    words: [],
+    timer: null,
+    colors: ['#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'],
+    dialog: { show: false, text: '', x: 0, y: 0 },
+    bindings: {},
+
+    get filteredWords() {
+      if (!this.dialog.text) return this.words;
+      const n = this.normalize(this.dialog.text);
+
+      return [...this.words].sort((a, b) => {
+        const distA = this.distance(n, a.text);
+        const distB = this.distance(n, b.text);
+        return distA - distB;
+      });
+    },
+
+    parse() {
+      const cleanRaw = this.raw.replace(/[ʻʼ’‘`]/g, "'");
+
+      const list = cleanRaw
+        .toLowerCase()
+        .split(/[^a-zA-Z'–\-a-zA-ZА-Яа-яЎўҚқҒғҲҳ]+/u)
+        .map(x => x.trim().replace(/^'+|'+$/g, ''))
+        .filter(Boolean);
+
+      const unique = [...new Set(list)];
+      const old = Object.fromEntries(this.words.map(w => [w.text, w]));
+
+      this.words = unique.map((text, i) => ({
+        id: crypto.randomUUID(),
+        text,
+        color: old[text]?.color || this.colors[i % this.colors.length],
+        count: 0
+      }));
+
+      this.update();
+    },
+
+    normalize(s) {
+      return s ? s.toLowerCase().replace(/[ʻʼ’‘`]/g, "'").replace(/ё/g, 'е').trim() : '';
+    },
+
+    distance(a, b) {
+      const x = this.normalize(a);
+      const y = this.normalize(b);
+      if (x === y) return 0;
+
+      const dp = Array.from({length: x.length + 1}, (_, i) => Array(y.length + 1).fill(0));
+      for (let i = 0; i <= x.length; i++) dp[i][0] = i;
+      for (let j = 0; j <= y.length; j++) dp[0][j] = j;
+
+      for (let i = 1; i <= x.length; i++) {
+        for (let j = 1; j <= y.length; j++) {
+          dp[i][j] = Math.min(
+            dp[i-1][j] + 1,
+            dp[i][j-1] + 1,
+            dp[i-1][j-1] + (x[i-1] !== y[j-1] ? 1 : 0)
+          );
+        }
+      }
+      return dp[x.length][y.length];
+    },
+
+    match(text) {
+      const n = this.normalize(text);
+      if (n.length < 3) return null;
+
+      const exact = this.words.find(w => this.normalize(w.text) === n);
+      if (exact) return exact;
+
+      if (this.bindings[n]) {
+        return this.words.find(w => w.id === this.bindings[n]);
+      }
+
+      let best = null;
+      let score = Infinity;
+
+      for (const word of this.words) {
+        const wNorm = this.normalize(word.text);
+        const d = this.distance(n, wNorm);
+        const allowed = n.length <= 4 ? 1 : n.length <= 7 ? 2 : 3;
+
+        if (d <= allowed && d < score) {
+          score = d;
+          best = word;
+        }
+      }
+
+      return best;
+    },
+
+    debouncedUpdate() {
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => this.update(), 400);
+    },
+
+    update() {
+      const editor = document.getElementById('editor');
+      if (!editor) return;
+
+      this.scan(editor);
+
+      this.words.forEach(w => {
+        w.count = editor.querySelectorAll(`span[data-word="${CSS.escape(w.id)}"]`).length;
+      });
+    },
+
+    scan(root) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (node.parentElement?.closest('[data-word]')) continue;
+        nodes.push(node);
+      }
+
+      for (const node of nodes) {
+        const text = node.nodeValue;
+        const parts = text.split(/([a-zA-Z'–\-a-zA-ZА-Яа-яЎўҚқҒғҲҳ]+)/u);
+
+        if (parts.length === 1) continue;
+
+        const frag = document.createDocumentFragment();
+
+        for (const part of parts) {
+          if (!part) continue;
+
+          if (/^[a-zA-Z'–\-a-zA-ZА-Яа-яЎўҚқҒғҲҳ]+$/u.test(part)) {
+            const word = this.match(part);
+
+            if (word) {
+              const span = document.createElement('span');
+              span.dataset.word = word.id;
+              span.textContent = part;
+              span.style.color = word.color;
+              span.style.fontWeight = '700';
+
+              frag.appendChild(span);
+              continue;
+            }
+          }
+
+          frag.appendChild(document.createTextNode(part));
+        }
+
+        node.replaceWith(frag);
+      }
+    },
+
+    selectionChanged() {
+      const selection = window.getSelection();
+      if (!selection || selection.rangeCount === 0) return;
+      if (selection.isCollapsed) return;
+
+      const range = selection.getRangeAt(0);
+      const editor = document.getElementById('editor');
+      if (!editor.contains(range.commonAncestorContainer)) return;
+
+      const text = selection.toString().trim();
+      if (!text || /\s/.test(text)) return;
+
+      const rect = range.getBoundingClientRect();
+      this.dialog = {
+        show: true,
+        text,
+        x: Math.min(window.innerWidth - 300, Math.max(10, rect.left)),
+        y: rect.bottom + 8
+      };
+    },
+
+    bindSelection(word) {
+      const selection = window.getSelection();
+      if (!selection || selection.rangeCount === 0) return;
+
+      const range = selection.getRangeAt(0);
+      const text = selection.toString().trim();
+      if (!text) return;
+
+      this.bindings[this.normalize(text)] = word.id;
+
+      const span = document.createElement('span');
+      span.dataset.word = word.id;
+      span.textContent = text;
+      span.style.color = word.color;
+      span.style.fontWeight = '700';
+
+      range.deleteContents();
+      range.insertNode(span);
+      selection.removeAllRanges();
+
+      this.closeDialog();
+      this.update();
+
+      const r = document.createRange();
+      r.selectNodeContents(span);
+      r.collapse(false);
+      selection.addRange(r);
+    },
+
+    closeDialog() {
+      this.dialog.show = false;
+    }
+  };
+}
+</script>
+
+<style>
+[contenteditable]:empty:before {
+  content: attr(data-placeholder);
+  color: #94a3b8;
+  pointer-events: none;
+}
+[contenteditable] span {
+  cursor: pointer;
+}
+</style>
+
+</body>
+</html>

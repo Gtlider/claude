@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "hero": {
+    "eyebrow": "DUALIZM / INTERAKTIV REZYUME",
+    "title": "Tajribani varaqlang.",
+    "subtitle": "Bir betlik ro‘yxat emas — fikrlash, sinov va natijani ko‘rsatadigan sayohat.",
+    "hint": "Pastga suring yoki varaqlash tugmalaridan foydalaning.",
+    "begin": "Kitobni ochish"
+  },
+  "book": {
+    "cover": {
+      "eyebrow": "PORTFOLIO · 2026",
+      "title": "Davlatbek Norqobulov",
+      "body": "Bilim. Tajriba. Natija.\nKichik g‘oyadan ishlaydigan tizimgacha.",
+      "footer": "Varaqni aylantiring."
+    },
+    "pages": [
+      {
+        "eyebrow": "01 / BOSHLANISH",
+        "title": "Savoldan boshlayman",
+        "body": "Biror tizimni qurishdan avval uning nima uchun kerakligini tushunishga harakat qilaman.\n\nYechimning tezligi emas, muammoni to‘g‘ri ko‘rish muhim.",
+        "footer": "Tahlil →"
+      },
+      {
+        "eyebrow": "02 / TAHLIL",
+        "title": "Tizimni ko‘raman",
+        "body": "Ma’lumot qayerdan keladi? Kim unga ishonadi? Xato yuz bersa, keyin nima bo‘ladi?\n\nBu savollar arxitekturaning bir qismi.",
+        "footer": "Arxitektura →"
+      },
+      {
+        "eyebrow": "03 / AMALIYOT",
+        "title": "Ishlaydigan prototip",
+        "body": "Nazariya tajribaga aylangan joyda muammo o‘zining haqiqiy chegaralarini ko‘rsatadi.\n\nYig‘ish, sinash va qayta ishlash — takrorlanuvchi jarayon.",
+        "footer": "Tajriba →"
+      },
+      {
+        "eyebrow": "04 / SIFAT",
+        "title": "Dalil talab qilaman",
+        "body": "«Ishlayapti» degan gapning o‘zi yetarli emas.\n\nNatija tekshirilishi, kuzatilishi va xatodan keyin tiklanishi kerak.",
+        "footer": "Sinov →"
+      },
+      {
+        "eyebrow": "05 / MULOQOT",
+        "title": "Tushuntira olish",
+        "body": "Murakkab masalani sodda bayon qilish — yechimning yana bir sinovi.\n\nTizimlar odamlar uchun quriladi.",
+        "footer": "Muloqot →"
+      },
+      {
+        "eyebrow": "06 / KELAJAK",
+        "title": "Davomi bor",
+        "body": "Har bir tugallangan ish navbatdagi savolni ochadi.\n\nQuyida bilim, tajriba va natijalarning alohida kartochkalari mavjud.",
+        "footer": "Kompetensiyalar ↓"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "event",
+      "type": "event",
+      "eyebrow": "SIGNAL / 01",
+      "title": "Event Viewer",
+      "intro": "Har bir muhim qaror — tizim jurnalidagi alohida voqea.",
+      "items": [
+        "Savol qo‘yildi",
+        "Chegaralar aniqlandi",
+        "Birinchi prototip yaratildi",
+        "Sinov va qayta ko‘rib chiqish"
+      ]
+    },
+    {
+      "id": "board",
+      "type": "board",
+      "eyebrow": "PCB / 02",
+      "title": "Plata",
+      "intro": "Mustaqil qismlar, aniq bog‘lanishlar va yaxlit tizim.",
+      "items": [
+        "Ma’lumot",
+        "Mantiq",
+        "Interfeys",
+        "Kuzatuv"
+      ]
+    },
+    {
+      "id": "receipt",
+      "type": "receipt",
+      "eyebrow": "RECEIPT / 03",
+      "title": "Kvitansiya",
+      "intro": "Tizimning qiymati natija qanday tekshirilishida namoyon bo‘ladi.",
+      "items": [
+        "TALAB QABUL QILINDI",
+        "YECHIM ISHLAB CHIQILDI",
+        "SINOV O‘TKAZILDI",
+        "XULOSA QAYD ETILDI"
+      ]
+    },
+    {
+      "id": "plan",
+      "type": "plan",
+      "eyebrow": "BLUEPRINT / 04",
+      "title": "Reja",
+      "intro": "Katta loyiha kichik, tushunarli qismlardan quriladi.",
+      "items": [
+        "Aniqlash",
+        "Loyihalash",
+        "Qurish",
+        "Tekshirish"
+      ]
+    },
+    {
+      "id": "tactics",
+      "type": "tactics",
+      "eyebrow": "TACTICS / 05",
+      "title": "Taktika",
+      "intro": "Resurs cheklanganida ustuvorlik va mas’uliyatni tanlash muhim.",
+      "items": [
+        "Maqsad",
+        "Cheklov",
+        "Qaror",
+        "Natija"
+      ]
+    },
+    {
+      "id": "network",
+      "type": "network",
+      "eyebrow": "NETWORK / 06",
+      "title": "Tarmoq",
+      "intro": "Kod, inson va fikr bir-biridan ajralgan holda yashamaydi.",
+      "items": [
+        "Tadqiqot",
+        "Hamkorlik",
+        "Mahsulot",
+        "Tajriba",
+        "Bilim"
+      ]
+    },
+    {
+      "id": "shutdown",
+      "type": "shutdown",
+      "eyebrow": "END / 07",
+      "title": "Shutdown",
+      "intro": "Bu yakun emas. Keyingi g‘oyadan oldingi qisqa sukut.",
+      "items": [
+        "SIGNAL COMPLETE",
+        "END OF TRANSMISSION"
+      ]
+    }
+  ],
+  "social": [
+    {
+      "label": "Portfolio",
+      "url": "/"
+    },
+    {
+      "label": "Blog",
+      "url": "/blog"
+    },
+    {
+      "label": "Loyihalar",
+      "url": "/projects"
+    }
+  ],
+  "footer": {
+    "title": "Davomini real ishlarda ko‘ring.",
+    "description": "Quyidagi kompetensiya kartalarida vaziyat, yondashuv va natija alohida ko‘rsatilgan.",
+    "button": "Kompetensiyalarga o‘tish"
+  }
+}

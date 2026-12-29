@@ -1,0 +1,87 @@
+{
+  "entries": [
+    {
+      "slug": "uylar",
+      "title": "Ko'chmas mulk buyurtma formasi",
+      "description": "Olti bosqichli ko'chmas mulk buyurtma oqimi. Mijoz, mulk turi, kommunikatsiya, bitim va qo'shimcha shartlarni yig'adi; tasdiqlashdan oldin jamlanmani ko'rsatadi. Sotish, ijara va sotib olish holatlari uchun shartli maydonlar mavjud. Bu brauzerda ishlaydigan demo; serverga buyurtma saqlamaydi.",
+      "description_format": "markdown",
+      "purpose": "Ko'chmas mulk buyurtmasini izchil yig'ish",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "concepts": [
+        "Multi-step form",
+        "Conditional fields",
+        "Client-side validation"
+      ],
+      "status": "Prototype",
+      "source_status": "Bundled HTML demo",
+      "mode": "upload",
+      "visibility": "public",
+      "preview_mode": "safe",
+      "file": "ko_chmas-mulk-forma_2_.html",
+      "language": "html",
+      "image": "/uploads/coding/uylar/cover.jpg",
+      "created_at": "2026-06-19T08:11:48+02:00",
+      "updated_at": "2026-06-19T08:34:24+02:00"
+    },
+    {
+      "slug": "tgbot",
+      "title": "Telegram post muharriri",
+      "description": "Telegram Bot API uchun brauzerda ishlaydigan post muharriri. MarkdownV2 matnini escape qiladi, oldindan ko'rish va yuborish holatlarini ko'rsatadi. Bot tokeni foydalanuvchi tomonidan kiritiladi va sahifa ochiq turgan vaqtida brauzer xotirasida qoladi.",
+      "description_format": "markdown",
+      "purpose": "Telegram postlarini tayyorlash va yuborish",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "Telegram Bot API"
+      ],
+      "concepts": [
+        "MarkdownV2 escaping",
+        "Live preview",
+        "API errors"
+      ],
+      "status": "Prototype",
+      "source_status": "Bundled HTML demo",
+      "mode": "upload",
+      "visibility": "public",
+      "preview_mode": "safe",
+      "file": "index.html",
+      "language": "html",
+      "image": null,
+      "created_at": "2026-07-06T19:19:26+02:00",
+      "updated_at": "2026-07-07T05:23:04+02:00"
+    },
+    {
+      "slug": "word-tracker-demo",
+      "title": "Word Tracker - kalit so'z tahlili",
+      "description": "Matn muharriridagi kalit so'zlarni yozish davomida aniqlaydi va sanaydi. O'zbekcha apostrof variantlarini normallashtirish bir so'zning turli yozilishlarini bog'laydi; Levenshtein o'xshashlikni topadi; DOM TreeWalker esa matn tugunlarini skanerlab, muharrir ichidagi belgilarni yangilaydi. Alpine.js holatni boshqaradi, Tailwind interfeys uchun ishlatiladi.",
+      "description_format": "markdown",
+      "purpose": "Matnda kalit so'zlarning ishlatilishini kuzatish",
+      "stack": [
+        "HTML",
+        "JavaScript",
+        "Alpine.js",
+        "Tailwind CSS"
+      ],
+      "concepts": [
+        "Uzbek text normalization",
+        "Levenshtein matching",
+        "TreeWalker scanning"
+      ],
+      "status": "Interactive demo",
+      "source_status": "Bundled HTML demo",
+      "mode": "build",
+      "visibility": "public",
+      "preview_mode": "safe",
+      "file": "word-tracker-demo.html",
+      "language": "html",
+      "image": null,
+      "created_at": "2026-08-24T03:18:53+02:00",
+      "updated_at": "2026-08-24T03:18:53+02:00"
+    }
+  ]
+}

@@ -1,0 +1,350 @@
+/* V1 — lazy-loaded pull cord + discovery dialog.
+   Motion physics and visual geometry extracted from mini-projects / navbarlar.
+   Loaded only after window.load and requestIdleCallback. */
+/* Realistik tortma kalit — barcha materiallar V1 ning kun/tun aksentlaridan olinadi. */
+.pull-switch {
+  position: relative;
+  width: 56px;
+  height: 40px;
+  flex: 0 0 56px;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  --switch-enamel: color-mix(in srgb, var(--bg-card) 78%, var(--accent));
+  --switch-trim: color-mix(in srgb, var(--accent) 76%, var(--text-main));
+  --switch-recess: color-mix(in srgb, var(--text-main) 66%, var(--bg-card));
+  --switch-glint: color-mix(in srgb, var(--bg-card) 86%, white);
+}
+.pull-switch-fixture {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 49px;
+  height: 36px;
+  padding: 0;
+  border-radius: 14px 14px 11px 11px;
+  border: 1px solid var(--switch-trim);
+  background:
+    radial-gradient(ellipse at 28% 13%, color-mix(in srgb, var(--accent) 11%, white), transparent 68%),
+    linear-gradient(150deg,
+      color-mix(in srgb, var(--switch-enamel) 88%, white) 0%,
+      var(--switch-enamel) 36%,
+      color-mix(in srgb, var(--switch-enamel) 64%, var(--text-main)) 92%);
+  box-shadow:
+    inset 0 1px 1px color-mix(in srgb, var(--bg-card) 85%, white),
+    inset 0 -3px 4px color-mix(in srgb, var(--text-main) 16%, transparent),
+    0 3px 6px color-mix(in srgb, var(--text-main) 21%, transparent);
+  cursor: pointer;
+  transition: box-shadow .22s ease, background .22s ease, border-color .22s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.pull-switch-fixture::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 1px solid color-mix(in srgb, var(--bg-card) 60%, transparent);
+  border-radius: 12px 12px 8px 8px;
+  pointer-events: none;
+}
+.pull-switch-fixture__screw {
+  position: absolute;
+  top: 16px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  border: 1px solid var(--switch-trim);
+  background: radial-gradient(circle at 30% 25%, var(--bg-card), var(--accent));
+  box-shadow: inset 0 1px 1px color-mix(in srgb, var(--text-main) 30%, transparent);
+}
+.pull-switch-fixture__screw::after {
+  content: "";
+  position: absolute;
+  height: 1px;
+  left: 1px;
+  right: 1px;
+  top: 1px;
+  transform: rotate(35deg);
+  background: var(--text-main);
+  opacity: .75;
+}
+/* Mahkamlash vintlari tashqi ramkaga nisbatan oynadek simmetrik. */
+.pull-switch-fixture__screw--left { left: 4px; }
+.pull-switch-fixture__screw--right { right: 4px; }
+.pull-switch-fixture__track {
+  position: absolute;
+  /* Har ikki vintdan teng masofa saqlanadi (44px mobil: 3px oraliq). */
+  left: 50%;
+  transform: translateX(-50%);
+  top: 6px;
+  width: calc(100% - 24px);
+  --slider-travel: 9px;
+  height: 22px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--text-main) 52%, var(--accent));
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--text-main) 50%, var(--bg-card)),
+    var(--switch-recess) 50%,
+    color-mix(in srgb, var(--text-main) 36%, var(--accent)));
+  box-shadow:
+    inset 0 2px 4px color-mix(in srgb, var(--text-main) 45%, transparent),
+    0 1px 0 color-mix(in srgb, var(--bg-card) 70%, transparent);
+}
+.pull-switch-fixture__slider {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 16px;
+  border-radius: 5px 5px 4px 4px;
+  border: 1px solid var(--switch-trim);
+  background: linear-gradient(145deg,
+    var(--switch-glint) 0%,
+    color-mix(in srgb, var(--accent) 32%, var(--bg-card)) 42%,
+    color-mix(in srgb, var(--accent) 68%, var(--text-main)) 100%);
+  box-shadow:
+    inset 1px 1px 1px color-mix(in srgb, white 70%, transparent),
+    1px 1px 2px color-mix(in srgb, var(--text-main) 55%, transparent);
+  transform: translateX(0) rotate(-5deg);
+  transition: transform .25s cubic-bezier(.22,1.5,.42,1);
+}
+.pull-switch-fixture__slider::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 3px;
+  width: 4px;
+  height: 5px;
+  border-radius: 2px;
+  border-left: 1px solid color-mix(in srgb, var(--text-main) 30%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--bg-card) 60%, transparent);
+}
+.pull-switch-fixture__pilot {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 13px;
+  height: 2px;
+  border-radius: 99px;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--accent) 25%, var(--bg-card));
+  box-shadow: inset 0 1px 1px color-mix(in srgb, var(--text-main) 38%, transparent);
+  transition: background .25s ease, box-shadow .25s ease;
+}
+.pull-switch-fixture__socket {
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 9px;
+  height: 8px;
+  border: 1px solid var(--switch-trim);
+  border-radius: 2px 2px 5px 5px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--text-main) 40%, var(--accent)),
+    var(--switch-enamel) 45%,
+    color-mix(in srgb, var(--text-main) 55%, var(--accent)));
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--text-main) 30%, transparent);
+}
+.pull-switch[data-position="on"] .pull-switch-fixture__slider {
+  /* Mobil o'lchamda ham vint tomon chiqib ketmasin. */
+  transform: translateX(var(--slider-travel)) rotate(5deg);
+}
+.pull-switch[data-position="on"] .pull-switch-fixture__pilot {
+  background: var(--accent);
+  box-shadow: 0 0 7px var(--accent), 0 0 2px var(--accent);
+}
+.pull-switch[data-position="on"] .pull-switch-fixture {
+  border-color: var(--accent);
+  box-shadow:
+    inset 0 1px 1px color-mix(in srgb, var(--bg-card) 85%, white),
+    inset 0 -3px 4px color-mix(in srgb, var(--text-main) 16%, transparent),
+    0 0 9px color-mix(in srgb, var(--accent) 37%, transparent),
+    0 3px 6px color-mix(in srgb, var(--text-main) 21%, transparent);
+}
+.pull-switch.is-tripped .pull-switch-fixture__slider {
+  transition-duration: .12s;
+}
+.pull-switch.is-tripped .pull-switch-fixture {
+  transform: translateY(1px);
+}
+.pull-switch-fixture:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+.pull-switch-rope {
+  position: absolute;
+  width: 370px;
+  height: 410px;
+  max-width: none;
+  left: 50%;
+  /* SVG viewBox boshlanishi -170: simning nolinchi nuqtasi 39px da,
+     korpus chiqish ulagichi markazi bilan aynan bir joyda. */
+  top: -131px;
+  transform: translateX(-50%);
+  overflow: visible;
+  pointer-events: none;
+  /* Sim korpus/ulagich ostidan chiqadi, slayderni kesib o'tmaydi. */
+  z-index: 0;
+  color: var(--text-main);
+}
+.pull-switch-cord-shadow, .pull-switch-cord, .pull-switch-cord-highlight, .pull-switch-cord-hit {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pull-switch-cord-shadow {
+  stroke: color-mix(in srgb, var(--text-main) 43%, transparent);
+  stroke-width: 2.2;
+}
+.pull-switch-cord { stroke: url(#pull-cord-shade); stroke-width: 1.5; }
+.pull-switch-cord-highlight {
+  stroke: color-mix(in srgb, var(--bg-card) 84%, var(--accent));
+  stroke-opacity: .6;
+  stroke-width: .35;
+}
+.pull-cord-stop--edge { stop-color: color-mix(in srgb, var(--accent) 68%, var(--text-main)); }
+.pull-cord-stop--middle { stop-color: color-mix(in srgb, var(--accent) 72%, var(--bg-card)); }
+.pull-handle-stop--top { stop-color: color-mix(in srgb, var(--accent) 15%, var(--bg-card)); }
+.pull-handle-stop--middle { stop-color: color-mix(in srgb, var(--accent) 55%, var(--bg-card)); }
+.pull-handle-stop--bottom { stop-color: color-mix(in srgb, var(--accent) 75%, var(--text-main)); }
+.pull-switch-cord-hit {
+  stroke: transparent;
+  stroke-width: 30px;
+  pointer-events: stroke;
+  cursor: grab;
+  touch-action: none;
+}
+.pull-switch-grip-hit { pointer-events: all; cursor: grab; touch-action: none; }
+.pull-switch.is-grabbing .pull-switch-cord-hit,
+.pull-switch.is-grabbing .pull-switch-grip-hit { cursor: grabbing; }
+.pull-switch-handle { pointer-events: none; }
+.pull-switch-tip-outline { stroke: var(--switch-trim); }
+.pull-switch-tip-ferrule {
+  fill: var(--accent);
+  stroke: var(--switch-trim);
+  stroke-width: .5;
+}
+.pull-switch-tip-highlight { stroke: color-mix(in srgb, var(--bg-card) 85%, var(--accent)); }
+.pull-switch-tip-pin { fill: color-mix(in srgb, var(--accent) 84%, var(--text-main)); }
+@media (max-width: 720px) {
+  .pull-switch { width: 49px; flex-basis: 49px; }
+  .pull-switch-fixture { width: 44px; }
+  .pull-switch-fixture__track { --slider-travel: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pull-switch-fixture, .pull-switch-fixture__slider, .pull-switch-fixture__pilot { transition: none !important; }
+}
+
+/* Galaktika tugmasi endi original neon/aktsent ramkasidagi ixcham SVG ikonka. */
+.nav-galaxy {
+  width: 42px;
+  min-width: 42px;
+  height: 40px;
+  padding: 0;
+  justify-content: center;
+  display: inline-flex;
+  align-items: center;
+}
+.galaxy-icon {
+  width: 23px;
+  height: 23px;
+  flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-galaxy:hover .galaxy-icon { transform: rotate(18deg); transition: transform .35s ease; }
+}
+/* Sensors: ruxsat tugmasi faqat talab qilingan mobil qurilmalarda paydo bo'ladi. */
+.motion-permission {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 16px;
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 13px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--accent);
+  box-shadow: var(--shadow-card);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font: 600 .78rem/1.4 var(--font-body);
+  cursor: pointer;
+}
+.motion-permission[hidden] { display: none !important; }
+.motion-permission svg {
+  width: 19px;
+  height: 19px;
+  color: var(--accent);
+  flex: none;
+}
+.motion-permission:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@media (max-width: 420px) {
+  .motion-permission { max-width: calc(100vw - 95px); font-size: .72rem; }
+}
+
+/* Single optional onboarding dialog, shown after the page and lazy assets load. */
+.pull-discovery-dialog {
+  box-sizing: border-box;
+  position: fixed;
+  width: min(430px, calc(100vw - 32px));
+  max-height: min(700px, calc(100dvh - 38px));
+  margin: auto;
+  padding: 28px 26px 24px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, .27);
+  font-family: var(--font-body);
+  line-height: 1.55;
+  overflow: auto;
+  z-index: 200;
+}
+.pull-discovery-dialog:not([open]) { display: none; }
+.pull-discovery-dialog::backdrop {
+  background: rgba(5, 12, 15, .46);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.pull-discovery-dialog .pull-discovery-eyebrow {
+  display: inline-flex;
+  padding: 5px 9px;
+  margin: 0 0 14px;
+  border: 1px solid var(--line);
+  color: var(--accent);
+  border-radius: var(--radius-btn);
+  font: 600 11px/1.3 var(--font-mono);
+  letter-spacing: .045em;
+}
+.pull-discovery-dialog h2 {
+  margin: 0 0 14px;
+  font: 600 clamp(24px, 6vw, 29px)/1.2 var(--font-head);
+}
+.pull-discovery-dialog p { margin: 0 0 13px; font-size: 14px; }
+.pull-discovery-dialog .pull-discovery-privacy {
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+  color: var(--text-soft);
+  font-size: 12px;
+}
+.pull-discovery-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.pull-discovery-actions button {
+  flex: 1 1 145px;
+  min-height: 43px;
+  padding: 10px 14px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--line);
+  color: var(--text-main);
+  background: var(--bg-main);
+  font: 600 13px/1.2 var(--font-body);
+  cursor: pointer;
+}
+.pull-discovery-actions .pull-discovery-allow {
+  color: var(--bg-main);
+  border-color: var(--accent);
+  background: var(--accent);
+}
+[data-theme="dark"] .pull-discovery-actions .pull-discovery-allow { color: #101514; }
+.pull-discovery-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 420px) {
+  .pull-discovery-dialog { padding: 22px 19px; }
+}

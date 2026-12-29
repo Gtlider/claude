@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- FOUC qo'riqchisi — hamma CSS'dan oldin, render boshlangunicha -->
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search).get('theme');
+      var t = (q === 'dark' || q === 'light') ? q : null;
+      try { t = t || localStorage.getItem('theme'); } catch (e) {}
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+
+  <title>Davlatbek Norqobulov — Dualizm portfolio</title>
+  <meta name="description" content="Kod orqali fikrlash. Hayot orqali yaratish. C++/Qt muhandisi va tizim arxitekturasi — kun va tun, bitta portfolio, ikki dunyo.">
+  <link rel="canonical" href="https://dnorqobulov.uz/">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dnorqobulov.uz/">
+  <meta property="og:title" content="Davlatbek Norqobulov — Dualizm portfolio">
+  <meta property="og:description" content="Bitta portfolio, ikki dunyo: kun va tun. C++/Qt muhandisi · tizim arxitekturasi.">
+  <meta property="og:image" content="https://dnorqobulov.uz/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Imperial+Script&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <header class="site-nav">
+    <a class="brand" href="#bosh">Davlatbek Norqobulov</a>
+
+    <nav aria-label="Asosiy navigatsiya">
+      <ul>
+        <li><a href="#loyihalar">Loyihalar</a></li>
+        <li><a href="#yol">Yo'l</a></li>
+        <li><a href="#kontakt">Kontakt</a></li>
+      </ul>
+    </nav>
+
+    <div class="nav-actions">
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">
+        <span data-toggle-label>🌙 Tun tomonni ko'r</span>
+        <span id="theme-hint" class="theme-hint" role="status">Saytning ikkinchi yuzi bor ✦</span>
+      </button>
+      <button id="galaxy-open" class="nav-galaxy" type="button">✦ Galaktika</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 3.1 Hero -->
+    <section class="hero" id="bosh">
+      <canvas id="hero-particles" aria-hidden="true"></canvas>
+      <div class="hero-static-bg" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <h1>KOD ORQALI FIKRLASH.<br>HAYOT ORQALI YARATISH.</h1>
+        <p class="hero-sub">
+          <span class="name">Davlatbek Norqobulov</span>
+          &nbsp;·&nbsp; C++/Qt muhandisi &nbsp;·&nbsp; tizim arxitekturasi
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#loyihalar">Loyihalar</a>
+          <a class="btn btn-ghost" href="#kontakt">Bog'lanish</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3.3 Loyihalar — "Ish stoli" -->
+    <section class="section" id="loyihalar">
+      <p class="section-kicker">Loyihalar</p>
+      <h2>Ish stoli</h2>
+      <p class="section-lead">Har bir loyiha — ishlab turgan tizim. Kunduzi galereya eksponati, tunda ishlab turgan protsess.</p>
+
+      <div class="plates" id="plates">
+        <!-- PLATES:START — bu blok data/projects.json'dan generatsiya qilinadi: node tools/build-plates.mjs -->
+        <article class="plate" id="p-sync">
+          <div>
+            <p class="plate-status">▸ sync — running · C++ · Qt · Clean Architecture · 2025</p>
+            <h3>Sync</h3>
+            <p class="plate-tagline">C++/Qt sinxronizatsiya tizimi · 2025</p>
+            <p class="plate-desc">Fayllarni qurilmalar o'rtasida ishonchli sinxronlaydi. Clean Architecture: domen qatlami UI'dan butunlay mustaqil.</p>
+            <ul class="plate-stack">
+              <li>C++</li>
+              <li>Qt</li>
+              <li>Clean Architecture</li>
+            </ul>
+          </div>
+          <div class="plate-visual" aria-hidden="true"></div>
+        </article>
+
+        <article class="plate" id="p-quiz-platform">
+          <div>
+            <p class="plate-status">▸ quiz-platform — running · HTML · JavaScript · JSON · 2025</p>
+            <h3>Quiz Platform</h3>
+            <p class="plate-tagline">Brauzerda ishlaydigan test tajribasi · 2025</p>
+            <p class="plate-desc">Statik savollar banki, tasodifiy tartib, jonli natija va yakuniy hisob. Hozirgi demo ballni brauzerda hisoblaydi; attestatsiya uchun backend tekshiruvi kerak.</p>
+            <ul class="plate-stack">
+              <li>HTML</li>
+              <li>JavaScript</li>
+              <li>JSON</li>
+            </ul>
+            <div class="plate-links"><a href="https://quiz.dnorqobulov.uz/" target="_blank" rel="noopener">Demo →</a></div>
+          </div>
+          <div class="plate-visual" aria-hidden="true"></div>
+        </article>
+
+        <article class="plate" id="p-report-dashboard">
+          <div>
+            <p class="plate-status">▸ report-dashboard — running · Express · MongoDB · Tailwind · 2024</p>
+            <h3>Report Dashboard</h3>
+            <p class="plate-tagline">Do'kon hisobotlari paneli · 2024</p>
+            <p class="plate-desc">Kunlik do'kon hisobotlarini bitta panelga yig'adi: admin qulfi, tarix va Telegram'ga avtomatik eksport.</p>
+            <ul class="plate-stack">
+              <li>Express</li>
+              <li>MongoDB</li>
+              <li>Tailwind</li>
+            </ul>
+          </div>
+          <div class="plate-visual" aria-hidden="true"></div>
+        </article>
+
+        <article class="plate" id="p-docx-builder">
+          <div>
+            <p class="plate-status">▸ docx-builder — running · Python · python-docx · JSON · 2024</p>
+            <h3>DOCX Builder</h3>
+            <p class="plate-tagline">Akademik hujjat generatori · 2024</p>
+            <p class="plate-desc">Toza JSON ma'lumotdan formatlangan akademik hujjat yasaydi — qo'lda formatlash bilan yo'qotiladigan soatlarni qaytaradi.</p>
+            <ul class="plate-stack">
+              <li>Python</li>
+              <li>python-docx</li>
+              <li>JSON</li>
+            </ul>
+          </div>
+          <div class="plate-visual" aria-hidden="true"></div>
+        </article>
+
+        <article class="plate" id="p-dualizm">
+          <div>
+            <p class="plate-status">▸ dualizm — running · Vanilla JS · Canvas 2D · Three.js (lazy) · 2026</p>
+            <h3>Dualizm</h3>
+            <p class="plate-tagline">Shu saytning o'zi · 2026</p>
+            <p class="plate-desc">Bitta kontent, ikki dunyo: kun va tun. PHP/SQLite CMS, Canvas va faqat kerak bo'lganda yuklanadigan Three.js tajribasi.</p>
+            <ul class="plate-stack">
+              <li>Vanilla JS</li>
+              <li>Canvas 2D</li>
+              <li>Three.js (lazy)</li>
+            </ul>
+          </div>
+          <div class="plate-visual" aria-hidden="true"></div>
+        </article>
+        <!-- PLATES:END -->
+      </div>
+
+      <div class="facts" aria-label="Faktlar">
+        <div><strong>3+ yil</strong><span>kod yozish</span></div>
+        <div><strong>5</strong><span>tugatilgan tizim</span></div>
+        <div><strong>C++ → Web</strong><span>stack ko'lami</span></div>
+      </div>
+
+      <!-- 3.6 Galaktika eshigi -->
+      <div class="gate">
+        <button id="gate-btn" class="gate-btn" type="button">
+          <span class="gate-node" aria-hidden="true"></span>
+          <span>✦ Bu loyihalar koinot sifatida ham mavjud. <strong>Kirasanmi?</strong></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3.4 Yo'l — ikki ustun -->
+    <section class="section" id="yol">
+      <p class="section-kicker">Yo'l</p>
+      <h2>Ikki ustun</h2>
+      <p class="section-lead">Dualizm shunchaki tema emas — kun va tun ikki xil ish rejimi.</p>
+
+      <div class="cols">
+        <article class="col-card day">
+          <h3>Kunduzi</h3>
+          <ul>
+            <li>Dizayn va vizual fikrlash — Photoshop, kompozitsiya</li>
+            <li>O'qish: arxitektura, falsafa, tizimlar nazariyasi</li>
+            <li>Muammoni qog'ozda yechish — kod yozishdan oldin</li>
+            <li>Fikrlash doirasi: nima qurish kerak va nima uchun</li>
+          </ul>
+        </article>
+
+        <article class="col-card night">
+          <h3>Tunda</h3>
+          <ul>
+            <li>C++ — tizim darajasidagi aniqlik</li>
+            <li>Qt — desktop interfeyslar, signal/slot arxitekturasi</li>
+            <li>Clean Architecture — qatlamlar qat'iy ajratilgan</li>
+            <li>Kod: kunduzgi javoblarni ishlaydigan tizimga aylantirish</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3.5 Kontakt -->
+    <section class="section" id="kontakt">
+      <p class="section-kicker">Kontakt</p>
+      <h2>Yangi tizimni boshlaymizmi?</h2>
+
+      <div class="contact-card">
+        <div class="contact-rows">
+          <div class="contact-row">
+            <span class="label">Email</span>
+            <a href="mailto:davlatbekjomand@gmail.com">davlatbekjomand@gmail.com</a>
+            <button class="copy-btn" type="button" data-copy="davlatbekjomand@gmail.com">nusxalash</button>
+          </div>
+          <div class="contact-row">
+            <span class="label">Telegram</span>
+            <a href="https://t.me/norqobulov" rel="noopener" target="_blank">@norqobulov</a>
+          </div>
+          <div class="contact-row">
+            <span class="label">GitHub</span>
+            <a href="https://github.com/gtlider" rel="noopener" target="_blank">github.com/gtlider</a>
+          </div>
+        </div>
+        <p class="contact-note">Eng tez javob — <strong>Telegram</strong>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 Davlatbek Norqobulov · Kun va tun — bitta odam.</p>
+  </footer>
+
+  <!-- Galaktika ma'lumoti inline — data/projects.json bilan bir xil. -->
+  <!-- Shu sabab galaxy.js serverdan fayl so'ramaydi (htaccess/403'ga bog'liq emas). -->
+  <script>
+    window.DUALIZM_PROJECTS = [{"id":"sync","nom":"Sync","tagline":"C++/Qt sinxronizatsiya tizimi","tavsif":"Fayllarni qurilmalar o'rtasida ishonchli sinxronlaydi. Clean Architecture: domen qatlami UI'dan butunlay mustaqil.","stack":["C++","Qt","Clean Architecture"],"yil":2025,"links":{"demo":"","code":""},"galaxy":{"pos":[2.2,0.7,-7]}},{"id":"quiz-platform","nom":"Quiz Platform","tagline":"Brauzerda ishlaydigan test tajribasi","tavsif":"Statik savollar banki, tasodifiy tartib, jonli natija va yakuniy hisob. Hozirgi demo ballni brauzerda hisoblaydi; attestatsiya uchun backend tekshiruvi kerak.","stack":["HTML","JavaScript","JSON"],"yil":2025,"links":{"demo":"https://quiz.dnorqobulov.uz/","code":""},"galaxy":{"pos":[-2.6,-0.9,-15]}},{"id":"report-dashboard","nom":"Report Dashboard","tagline":"Do'kon hisobotlari paneli","tavsif":"Kunlik do'kon hisobotlarini bitta panelga yig'adi: admin qulfi, tarix va Telegram'ga avtomatik eksport.","stack":["Express","MongoDB","Tailwind"],"yil":2024,"links":{"demo":"","code":""},"galaxy":{"pos":[2.9,1.3,-23]}},{"id":"docx-builder","nom":"DOCX Builder","tagline":"Akademik hujjat generatori","tavsif":"Toza JSON ma'lumotdan formatlangan akademik hujjat yasaydi — qo'lda formatlash bilan yo'qotiladigan soatlarni qaytaradi.","stack":["Python","python-docx","JSON"],"yil":2024,"links":{"demo":"","code":""},"galaxy":{"pos":[-1.9,-1.4,-31]}},{"id":"dualizm","nom":"Dualizm","tagline":"Shu saytning o'zi","tavsif":"Bitta kontent, ikki dunyo: kun va tun. PHP/SQLite CMS, Canvas va faqat kerak bo'lganda yuklanadigan Three.js tajribasi.","stack":["Vanilla JS","Canvas 2D","Three.js (lazy)"],"yil":2026,"links":{"demo":"","code":""},"galaxy":{"pos":[0.8,0.9,-39]}}];
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

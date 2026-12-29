@@ -1,0 +1,12 @@
+/database/*.sqlite*
+/database/.migrated
+/database/.initial-admin-password
+*.log
+.env
+.env.*
+*.pem
+*.key
+/tools/debug/
+/.indexnow-state.json
+node_modules/
+/public/_logsdash-browser-fixture.html

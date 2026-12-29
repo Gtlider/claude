@@ -1,0 +1,63 @@
+/* Har qanday public sahifadagi matn tanlovi → izoh dialogi. */
+
+/* UA [hidden] qoidasi .comments-stream-empty {display:inline-flex} tomonidan
+   ustidan yozilgan edi. Shu sabab approved izohlar pastga tushib kesilardi.
+   Asosiy main.css'ni o'zgartirmay global muammoni shu yerda bartaraf etamiz. */
+.comments-stream-empty[hidden] {
+  display: none !important;
+}
+
+.text-comment-action[hidden] { display: none !important; }
+.text-comment-action {
+  position: fixed;
+  z-index: 85;
+  top: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  max-width: calc(100vw - 24px);
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--text-main);
+  color: var(--bg-main);
+  box-shadow: 0 14px 36px rgba(0,0,0,.22);
+  font: 700 .82rem/1.4 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  animation: text-comment-appear .18s ease-out both;
+}
+.text-comment-action:hover { border-color: var(--text-main); }
+.text-comment-action:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.text-comment-action > span { color: var(--accent); font-size: 1.25rem; line-height: 1; }
+.comment-selected-quote {
+  margin: 0 0 18px;
+  padding: 12px 15px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--bg-main);
+  color: var(--text-main);
+  font-size: .9rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  max-height: 180px;
+  overflow-y: auto;
+}
+@keyframes text-comment-appear {
+  from { opacity: 0; transform: translate(-50%, 5px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (max-width: 680px) {
+  .text-comment-action {
+    top: auto !important;
+    left: 50% !important;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .text-comment-action { animation: none; }
+}

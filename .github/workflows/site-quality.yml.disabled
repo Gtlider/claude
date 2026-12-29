@@ -1,0 +1,149 @@
+name: Site quality
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, sqlite3
+          coverage: none
+      - name: PHP syntax
+        run: find bootstrap src public tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: JavaScript syntax
+        run: |
+          node --check public/js/main.js
+          node --check public/js/home-rails.js
+          node --check public/js/comments.js
+          node --check public/js/blog-discussion.js
+          node --check public/js/blog-noir.js
+          node --check public/js/footer-clock.js
+          node --check public/js/admin-nav.js
+          node --check public/js/resume.js
+          node --check public/js/resume-experience.js
+          node --check public/js/resume-experience-3d.js
+          node --check public/js/resume-experience-scenes.js
+          node --check public/js/resume-admin.js
+          node --check public/js/navbar-pull.js
+          node --check public/js/comments-lazy.js
+          node --check public/js/comments.js
+          node --check public/js/selection-comment.js
+          node --check tools/visual-smoke.mjs
+          node --check tools/logsdash-visual-smoke.mjs
+      - name: Deferred navbar and sensor consent tests
+        run: node --test tests/navbar-pull.test.mjs
+      - name: Deep lazy comment loading contract tests
+        run: node --test tests/comments-lazy.test.mjs
+      - name: 3D resume and narrative content contract tests
+        run: node --test tests/resume-experience.test.mjs
+      - name: Back-end smoke
+        run: php tests/smoke.php
+      - name: SQLite boot must not rerun migrations
+        run: php tests/database-boot-fast.php
+      - name: Markdown blog import and conflict checks
+        run: php tests/blog-file-sync.php
+      - name: LogsDash server-rendered markup checks
+        run: php tests/logsdash-view.php
+      - name: Shared admin navbar and clock render checks
+        run: php tests/admin-ui.php
+      - name: HTTP route smoke
+        run: |
+          php -S 127.0.0.1:8000 -t public public/index.php >/tmp/dn-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          sleep 3
+          curl --fail --silent --show-error http://127.0.0.1:8000/ -o /tmp/dn-home.html
+          curl --fail --silent --show-error http://127.0.0.1:8000/projects -o /tmp/dn-projects.html
+          curl --fail --silent --show-error http://127.0.0.1:8000/blog -o /tmp/dn-blog.html
+          curl --fail --silent --show-error http://127.0.0.1:8000/coding -o /tmp/dn-coding.html
+          curl --fail --silent --show-error http://127.0.0.1:8000/rezyume -o /tmp/dn-rezyume.html
+          curl --fail --silent --show-error http://127.0.0.1:8000/read -o /tmp/dn-read.html
+          grep -Fq 'Asarlar<span>' /tmp/dn-read.html
+          grep -q 'resume-hero' /tmp/dn-rezyume.html
+          grep -q 'data-resume-experience' /tmp/dn-rezyume.html
+          grep -q 'resume-experience.js?v=' /tmp/dn-rezyume.html
+          curl --fail --silent --show-error http://127.0.0.1:8000/data/resume-content.json -o /tmp/dn-resume-content.json
+          curl --fail --silent --show-error http://127.0.0.1:8000/js/resume-experience-3d.js -o /tmp/dn-resume-3d.js
+          curl --fail --silent --show-error http://127.0.0.1:8000/js/resume-experience-scenes.js -o /tmp/dn-resume-scenes.js
+          grep -q '"shutdown"' /tmp/dn-resume-content.json
+          grep -q 'PlaneGeometry' /tmp/dn-resume-3d.js
+          grep -q 'mountScenes' /tmp/dn-resume-scenes.js
+          grep -q 'resume.css?v=' /tmp/dn-rezyume.html
+          grep -q 'comments-lazy.js' /tmp/dn-home.html
+          ! grep -q '<script type="module" src="/js/comments.js' /tmp/dn-home.html
+          ! grep -q '<link rel="stylesheet" href="/css/comments-chat.css' /tmp/dn-home.html
+          ! grep -q '<link rel="stylesheet" href="/css/selection-comment.css' /tmp/dn-home.html
+          curl --fail --silent --show-error http://127.0.0.1:8000/js/comments-lazy.js -o /tmp/dn-comments-lazy.js
+          grep -q 'IntersectionObserver' /tmp/dn-comments-lazy.js
+          grep -q 'navbar-pull.js' /tmp/dn-home.html
+          grep -q 'navbar-pull.css' /tmp/dn-home.html
+          curl --fail --silent --show-error http://127.0.0.1:8000/js/navbar-pull.js -o /tmp/dn-navbar-pull.js
+          curl --fail --silent --show-error http://127.0.0.1:8000/css/navbar-pull.css -o /tmp/dn-navbar-pull.css
+          grep -q 'mountNavbarPull' /tmp/dn-navbar-pull.js
+          grep -q 'pull-discovery-dialog' /tmp/dn-navbar-pull.css
+          grep -q 'href="/projects"' /tmp/dn-home.html
+          grep -q 'Qurilgan tizimlar' /tmp/dn-projects.html
+          grep -q 'Yozuvlar' /tmp/dn-blog.html
+          grep -q 'data-noir-card' /tmp/dn-blog.html
+          grep -q 'blog-noir.css?v=' /tmp/dn-blog.html
+          grep -q 'blog-noir.js?v=' /tmp/dn-blog.html
+          curl --fail --silent --show-error http://127.0.0.1:8000/css/blog-noir.css -o /tmp/dn-blog-noir.css
+          grep -q 'noir-card-wave' /tmp/dn-blog-noir.css
+
+          grep -q 'Muhandislik demolari' /tmp/dn-coding.html
+          grep -q 'showcase-layout-v2.css?v=' /tmp/dn-home.html
+          grep -q 'footer-clock.css?v=' /tmp/dn-home.html
+          grep -q 'data-footer-clock="tashkent"' /tmp/dn-home.html
+          grep -q 'data-footer-clock="local"' /tmp/dn-home.html
+          curl --fail --silent --show-error http://127.0.0.1:8000/css/showcase-layout-v2.css -o /tmp/dn-showcase.css
+          grep -q '.showcase-card' /tmp/dn-showcase.css
+      - name: Observe public page response times (non-blocking)
+        run: |
+          for page in rezyume read; do
+            echo "LIVE_BASELINE /$page"
+            curl --location --silent --show-error --output /dev/null \
+              --max-time 18 \
+              --write-out "status=%{http_code} dns=%{time_namelookup}s connect=%{time_connect}s tls=%{time_appconnect}s ttfb=%{time_starttransfer}s total=%{time_total}s\\n" \
+              "https://dnorqobulov.uz/$page?perf=ci" || true
+          done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: LogsDash device timezone unit tests
+        run: node --test tests/logsdash-time.test.mjs
+      - name: LogsDash JavaScript syntax
+        run: |
+          node --check public/js/logsdash-time.js
+          node --check public/js/logsdash.js
+      - name: Browser layout regression (390px and 1440px)
+        run: |
+          set -euo pipefail
+          browser="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          test -n "$browser"
+          mkdir -p storage
+          php -S 127.0.0.1:8000 -t public public/index.php >/tmp/dn-visual-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          sleep 3
+          CHROME_PATH="$browser" node tools/visual-smoke.mjs --home-visual
+      - name: LogsDash sticky nav and memory time mobile browser smoke
+        run: |
+          set -euo pipefail
+          browser="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          test -n "$browser"
+          php tests/logsdash-browser-fixture.php > public/_logsdash-browser-fixture.html
+          php -S 127.0.0.1:8000 -t public public/index.php >/tmp/dn-logsdash-visual.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; rm -f public/_logsdash-browser-fixture.html' EXIT
+          sleep 3
+          CHROME_PATH="$browser" node tools/logsdash-visual-smoke.mjs
